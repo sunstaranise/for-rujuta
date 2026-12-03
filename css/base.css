@@ -1,0 +1,143 @@
+/*
+ * BASE STYLES: shared by every section.
+ *
+ * The page is ONE continuous surface: sections have no background of their own.
+ * Instead, the page colour slowly blends from one section's colour to the next
+ * as you scroll (see js/animations.js, which reads each section's data-bg).
+ *
+ * Each section file sets its own colours and fonts through these variables:
+ *   --ink, --accent, --title-font, --body-font, --star-colors, --star-stroke
+ */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --smooth: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Recommended settings for the Lenis smooth-scroll library */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background-color: #335c67; /* starts as the first section's colour */
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh; /* better on phones, where the address bar changes height */
+  padding: clamp(5rem, 12vh, 8rem) clamp(1.25rem, 5vw, 4rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: clip; /* stars may spill into neighbouring sections vertically: no hard edges */
+  color: var(--ink);
+  font-family: var(--body-font);
+}
+
+.section-inner {
+  position: relative;
+  z-index: 2; /* above the stars */
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  text-align: center;
+}
+
+/* Sections that need the full width of the screen (film strips, jukebox, wall) */
+.section-inner-wide {
+  max-width: none;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--title-font);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 10vw, 6rem);
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: var(--title-shadow, none);
+}
+
+/* The one-line description under every section title */
+.section-desc {
+  margin: -0.75rem 0 0;
+  max-width: 36rem;
+  min-height: 1.4em; /* keeps the space even while the line is empty */
+  font-family: var(--desc-font, var(--body-font));
+  font-size: clamp(1rem, 2.6vw, 1.3rem);
+  line-height: 1.4;
+  color: var(--desc-color, var(--ink));
+  opacity: 0.9;
+}
+
+.hint,
+.placeholder {
+  margin: 0;
+  opacity: 0.7;
+  font-size: 0.95rem;
+}
+
+/* ---- Film grain over everything ---- */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain-shift 0.9s steps(4) infinite;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---- Stars (filled by js/components/stars.js) ---- */
+/* Three layers at different depths, taller than the section so they can drift. */
+.stars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -25%;
+  height: 150%;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.stars svg {
+  position: absolute;
+  overflow: visible;
+}
+
+/* Respect people who have asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

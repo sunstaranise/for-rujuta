@@ -1,0 +1,155 @@
+/*
+ * PERSONAL NOTES + EDIT MODE
+ * --------------------------
+ * Every element with data-note="<path>" shows a piece of text from content/notes.js
+ * (for example data-note="cats.fortune" shows NOTES.cats.fortune).
+ *
+ * EDIT MODE (for you, not for Rujuta): open the site with ?edit at the end,
+ *   http://localhost:5500/?edit
+ * Every note becomes a dashed box you can click and type into.
+ * Press Save: online, your words are saved in Supabase (you must be logged in with
+ * the editor account); while building, server.py writes them into content/notes.js.
+ */
+window.Notes = (function () {
+  let notes = {};
+  let dirty = false;
+
+  const get = (path) => path.split(".").reduce((o, k) => (o ? o[k] : undefined), notes) || "";
+
+  function set(path, value) {
+    const keys = path.split(".");
+    let o = notes;
+    keys.slice(0, -1).forEach((k) => (o = o[k] = o[k] || {}));
+    o[keys[keys.length - 1]] = value;
+  }
+
+  function fill() {
+    document.querySelectorAll("[data-note]").forEach((el) => {
+      el.textContent = get(el.dataset.note);
+    });
+  }
+
+  // ---------- edit mode ----------
+  const LABELS = {
+    descriptions: "description",
+    cats: "cat note",
+    shelf: "record shelf line",
+  };
+
+  function makeEditable(el) {
+    const kind = el.dataset.note.split(".")[0];
+    el.setAttribute("contenteditable", "plaintext-only");
+    if (el.contentEditable !== "plaintext-only") el.setAttribute("contenteditable", "true"); // older browsers
+    el.dataset.placeholder = `click to write (${LABELS[kind] || "note"})`;
+    el.spellcheck = true;
+
+    // descriptions and the shelf line are one line: Enter finishes instead of adding a new line
+    const singleLine = kind !== "cats";
+    el.addEventListener("keydown", (e) => {
+      if (singleLine && e.key === "Enter") {
+        e.preventDefault();
+        el.blur();
+      }
+    });
+    el.addEventListener("input", () => {
+      set(el.dataset.note, el.innerText.replace(/\n+$/, ""));
+      markDirty();
+    });
+    // pasted text comes in as plain text only
+    el.addEventListener("paste", (e) => {
+      e.preventDefault();
+      document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+    });
+  }
+
+  let bar, status;
+
+  function markDirty() {
+    dirty = true;
+    status.textContent = "unsaved changes";
+    bar.classList.add("has-changes");
+  }
+
+  async function save() {
+    status.textContent = "saving...";
+    try {
+      if (Store.enabled) {
+        // online: straight into Supabase (only the editor account may change notes)
+        if (!Store.isEditor()) throw new Error("only the editor account can change the notes");
+        if (!(await Store.set("notes", notes))) throw new Error("couldn't save. check the internet");
+        status.textContent = "saved";
+      } else {
+        // building on your laptop: server.py writes content/notes.js
+        const res = await fetch("/save-notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(notes),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        status.textContent = "saved to content/notes.js";
+      }
+      dirty = false;
+      bar.classList.remove("has-changes");
+    } catch (e) {
+      status.textContent = Store.enabled ? e.message : "couldn't save: the site needs to be running from server.py on your laptop";
+    }
+  }
+
+  function buildBar() {
+    bar = document.createElement("div");
+    bar.className = "edit-bar";
+    bar.innerHTML = `
+      <strong>edit mode</strong>
+      <label class="edit-reveal">birthday jar line
+        <input type="text" maxlength="200" placeholder="shown above her entries on 8 October">
+      </label>
+      <label class="edit-photos">add photos<input type="file" accept="image/*" multiple hidden></label>
+      <span class="edit-status">click any dashed box to write</span>
+      <button type="button" class="edit-save">Save</button>
+      ${Store.enabled ? '<button type="button" class="edit-logout">log out</button>' : ""}`;
+    document.body.appendChild(bar);
+    status = bar.querySelector(".edit-status");
+
+    const reveal = bar.querySelector(".edit-reveal input");
+    reveal.value = get("birthdayReveal");
+    reveal.addEventListener("input", () => {
+      set("birthdayReveal", reveal.value);
+      markDirty();
+    });
+    bar.querySelector(".edit-save").addEventListener("click", save);
+    const logout = bar.querySelector(".edit-logout");
+    if (logout) logout.addEventListener("click", () => Store.signOut());
+
+    // photos for The Darkroom: pick several at once, they fill the empty frames in order
+    bar.querySelector(".edit-photos input").addEventListener("change", (e) => {
+      const files = [...e.target.files];
+      e.target.value = "";
+      if (files.length && window.Darkroom) Darkroom.addPhotos(files, (msg) => (status.textContent = msg));
+    });
+
+    // Ctrl+S / Cmd+S saves too
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        save();
+      }
+    });
+    window.addEventListener("beforeunload", (e) => {
+      if (dirty) e.preventDefault();
+    });
+  }
+
+  function init() {
+    notes = JSON.parse(JSON.stringify(window.NOTES || {}));
+    fill();
+
+    if (!new URLSearchParams(location.search).has("edit")) return;
+    document.body.classList.add("is-editing");
+    document.querySelectorAll("[data-note]").forEach((el) => {
+      if (el.dataset.note !== "birthdayReveal") makeEditable(el);
+    });
+    buildBar();
+  }
+
+  return { init };
+})();

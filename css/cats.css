@@ -1,0 +1,162 @@
+/*
+ * PEEKING CATS + NOTE CARDS (built by js/components/cats.js)
+ * A note card with a cat peeking over its top edge. Each section colours its own card.
+ * Font: Caveat (handwriting) for the notes.
+ */
+.cat-note {
+  --note-paper: #fdf3e0;
+  --note-ink: #2a1f1c;
+  position: relative;
+  z-index: 3;
+  width: min(78vw, 270px);
+  margin-top: 140px; /* room for the cat above the card */
+}
+
+.cat-note[data-side="left"] { align-self: flex-start; }
+.cat-note[data-side="right"] { align-self: flex-end; }
+
+/* The cat sits above the card; its bottom 11px overlap the card's edge (the paws) */
+.cat-stage {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -151px;
+  width: 180px;
+  height: 162px;
+  translate: -50% 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.cat-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cat-card {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem 1.4rem 0.9rem;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 29px, rgba(42, 31, 28, 0.1) 29px 30px) 0 1.2rem / 100% calc(100% - 2.2rem) no-repeat,
+    var(--note-paper);
+  color: var(--note-ink);
+  text-align: left;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.4);
+}
+
+.cat-text {
+  margin: 0;
+  min-height: 3.6rem;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 30px;
+}
+
+/* Each section's card colours, from that section's palette */
+#intro .cat-note { --note-paper: #fff3b0; --note-ink: #335c67; }
+#fortune .cat-note { --note-paper: #ffe8ce; --note-ink: #2e2322; }
+#film .cat-note { --note-paper: #c49f56; --note-ink: #271f12; }
+#jukebox .cat-note { --note-paper: #fff3e6; --note-ink: #442761; }
+#wall .cat-note { --note-paper: #fdf3e0; --note-ink: #0f3d80; }
+#goals .cat-note { --note-paper: #ffe8ce; --note-ink: #5c30ff; }
+
+/* ---------- little looping activities ---------- */
+.cat-eye, .cat-head-group, .cat-zzz text, .cat-snack, .cat-crumbs circle,
+.cat-brush, .cat-pencil, .cat-notes text {
+  transform-box: fill-box; /* only on animated parts: SVG transform attributes elsewhere must stay as drawn */
+}
+
+/* blinking (cats with open eyes) */
+.cat-eye {
+  transform-origin: center;
+  animation: cat-blink 5s infinite;
+}
+@keyframes cat-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+/* napping: slow breathing + floating z's */
+[data-activity="napping"] .cat-head-group {
+  transform-origin: 50% 100%;
+  animation: cat-breathe 3.2s ease-in-out infinite;
+}
+@keyframes cat-breathe {
+  50% { transform: scaleY(0.97) translateY(2px); }
+}
+.cat-zzz text {
+  animation: cat-float 3s ease-in-out infinite;
+  opacity: 0;
+}
+.cat-zzz text:nth-child(2) { animation-delay: 0.6s; }
+.cat-zzz text:nth-child(3) { animation-delay: 1.2s; }
+@keyframes cat-float {
+  0% { opacity: 0; transform: translate(-6px, 8px); }
+  30%, 70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, -10px); }
+}
+
+/* snacking: nibble nibble, crumbs fall */
+.cat-snack { animation: cat-nibble 0.7s ease-in-out infinite; }
+@keyframes cat-nibble {
+  50% { transform: translateY(-4px); }
+}
+.cat-crumbs circle { animation: cat-crumb 1.4s ease-in infinite; }
+.cat-crumbs circle:nth-child(2) { animation-delay: 0.5s; }
+.cat-crumbs circle:nth-child(3) { animation-delay: 0.9s; }
+@keyframes cat-crumb {
+  0% { opacity: 1; transform: translateY(-6px); }
+  100% { opacity: 0; transform: translateY(14px); }
+}
+
+/* taking a photo: the flash goes off now and then */
+.cat-flash-burst { opacity: 0; animation: cat-flash 3.5s infinite; }
+.cat-flash { animation: cat-flash-light 3.5s infinite; }
+@keyframes cat-flash {
+  0%, 84%, 100% { opacity: 0; }
+  87% { opacity: 1; }
+}
+@keyframes cat-flash-light {
+  0%, 84%, 100% { fill: #fff3b0; }
+  87% { fill: #ffffff; filter: drop-shadow(0 0 6px #fff); }
+}
+
+/* listening: head bobs to the beat, notes drift up */
+[data-activity="listening"] .cat-head-group {
+  transform-origin: 50% 100%;
+  animation: cat-bob 1.1s ease-in-out infinite;
+}
+@keyframes cat-bob {
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+.cat-notes text { animation: cat-float 2.6s ease-in-out infinite; opacity: 0; }
+.cat-notes .cat-note-2 { animation-delay: 1.3s; }
+
+/* painting: brush strokes back and forth */
+.cat-brush {
+  transform-origin: 0% 100%;
+  animation: cat-paint 1.4s ease-in-out infinite;
+}
+@keyframes cat-paint {
+  50% { transform: rotate(-12deg); }
+}
+
+/* writing: a little scribble */
+.cat-pencil { animation: cat-scribble 0.9s ease-in-out infinite; }
+@keyframes cat-scribble {
+  25% { transform: translate(-4px, 1px) rotate(-3deg); }
+  75% { transform: translate(4px, -1px) rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-svg * { animation: none !important; }
+  .cat-zzz text, .cat-notes text { opacity: 1; }
+}

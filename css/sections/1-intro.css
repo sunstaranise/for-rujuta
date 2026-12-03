@@ -1,0 +1,276 @@
+/*
+ * SECTION 1: BIRTHDAY INTRODUCTION, "Classy"
+ *
+ * Inspiration:
+ *   - "Old Money" font pairing: a huge high-contrast serif with a script laid over it
+ *   - Palmore poster: hairline rules and tiny text in the corners, like an editorial print
+ * Palette (strict): Hunyadi yellow #E09F3E, Auburn #9E2A2B, Dark slate gray #335C67, Vanilla #FFF3B0
+ * Dark slate background with glowing Hunyadi + Vanilla type: vibrant, but darker.
+ * Fonts (free stand-ins): Bodoni Moda (heavy serif), Yesteryear (thick script), Josefin Sans (small caps)
+ */
+#intro {
+  --ink: #fff3b0;
+  --accent: #e09f3e;
+  --body-font: "Bodoni Moda", serif;
+  --star-colors: #e09f3e, #fff3b0, #9e2a2b;
+  --star-stroke: none;
+
+  --serif: "Bodoni Moda", serif;
+  --script: "Yesteryear", cursive;
+  --caps: "Josefin Sans", sans-serif;
+
+  --hunyadi: #e09f3e;
+  --auburn: #9e2a2b;
+  --slate: #335c67;
+  --vanilla: #fff3b0;
+}
+
+/* Darker edges (a vignette) so the middle glows */
+#intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(10, 25, 30, 0.55) 100%);
+  pointer-events: none;
+}
+
+/* ---------- Editorial frame ---------- */
+.poster-frame {
+  position: absolute;
+  inset: clamp(14px, 3vw, 32px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.frame-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--hunyadi);
+  opacity: 0.7;
+  transform-origin: left center;
+}
+
+.frame-top { top: 1.9rem; }
+.frame-bottom { bottom: 1.9rem; }
+
+.corner {
+  position: absolute;
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: clamp(0.6rem, 1.6vw, 0.78rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--vanilla);
+}
+
+.corner-tl { top: 0; left: 0; }
+.corner-tr { top: 0; right: 0; color: var(--hunyadi); }
+.corner-bl { bottom: 0; left: 0; }
+.corner-br { bottom: 0; right: 0; color: var(--hunyadi); }
+
+.intro-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.intro-mode[hidden] {
+  display: none;
+}
+
+/* ---------- Countdown ---------- */
+.intro-kicker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: clamp(0.7rem, 1.9vw, 0.85rem);
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--vanilla);
+}
+
+.intro-kicker::before,
+.intro-kicker::after {
+  content: "";
+  width: clamp(2rem, 8vw, 5rem);
+  height: 2px;
+  background: var(--auburn);
+}
+
+.intro-hero {
+  position: relative;
+  line-height: 1;
+}
+
+.odometer-days {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(9rem, 34vw, 24rem);
+  letter-spacing: -0.03em;
+  color: var(--hunyadi);
+  /* a deep auburn shadow block gives the number weight and depth */
+  text-shadow: 0.035em 0.035em 0 var(--auburn);
+}
+
+/* The script word laid over the number, like "Old" over "Money" */
+.intro-script {
+  position: absolute;
+  right: -0.3em;
+  bottom: -0.1em;
+  padding: 0 0.15em;
+  font-family: var(--script);
+  font-size: clamp(4rem, 14vw, 10rem);
+  line-height: 1;
+  color: var(--vanilla);
+  transform: rotate(-8deg);
+  /* slate outline so the script reads cleanly where it crosses the number */
+  text-shadow:
+    3px 3px 0 var(--slate), -3px 3px 0 var(--slate), 3px -3px 0 var(--slate), -3px -3px 0 var(--slate),
+    0 3px 0 var(--slate), 0 -3px 0 var(--slate), 3px 0 0 var(--slate), -3px 0 0 var(--slate);
+}
+
+.intro-clock {
+  display: flex;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.clock-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 clamp(1rem, 4vw, 2.25rem);
+}
+
+.clock-unit + .clock-unit {
+  border-left: 2px solid rgba(224, 159, 62, 0.55);
+}
+
+.clock-unit .odometer {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(2.25rem, 6.5vw, 3.75rem);
+  color: var(--vanilla);
+}
+
+.clock-label {
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: clamp(0.58rem, 1.6vw, 0.72rem);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--hunyadi);
+}
+
+.intro-tag {
+  margin: clamp(1.5rem, 4vh, 2.25rem) 0 0;
+  font-family: var(--script);
+  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  color: var(--vanilla);
+}
+
+/* ---------- Odometer digits (each digit rolls smoothly to its new value) ---------- */
+.odometer {
+  display: inline-flex;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  /* room for the shadow block */
+  padding-right: 0.04em;
+  margin-right: -0.04em;
+  padding-bottom: 0.04em;
+  margin-bottom: -0.04em;
+  box-sizing: content-box;
+}
+
+.digit-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.9s var(--smooth);
+}
+
+.digit-strip span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}
+
+/* ---------- Birthday mode (8 October only) ---------- */
+.bday-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 400;
+  line-height: 0.85;
+}
+
+.bday-happy {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(6rem, 24vw, 17rem);
+  letter-spacing: -0.03em;
+  color: var(--hunyadi);
+  text-shadow: 0.035em 0.035em 0 var(--auburn);
+}
+
+.bday-script {
+  position: relative;
+  margin-top: -0.45em;
+  padding: 0 0.2em;
+  font-family: var(--script);
+  font-size: clamp(5rem, 17vw, 12rem);
+  line-height: 1.1;
+  color: var(--vanilla);
+  transform: rotate(-6deg);
+  text-shadow:
+    4px 4px 0 var(--slate), -4px 4px 0 var(--slate), 4px -4px 0 var(--slate), -4px -4px 0 var(--slate),
+    0 4px 0 var(--slate), 0 -4px 0 var(--slate), 4px 0 0 var(--slate), -4px 0 0 var(--slate);
+}
+
+.bday-name {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: clamp(1.25rem, 3vh, 2rem) 0 0;
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+  letter-spacing: 0.6em;
+  text-transform: uppercase;
+  color: var(--vanilla);
+}
+
+.bday-name::before,
+.bday-name::after {
+  content: "";
+  width: clamp(2rem, 8vw, 5rem);
+  height: 2px;
+  background: var(--auburn);
+}
+
+.letter {
+  max-width: 36rem;
+  margin-top: clamp(2rem, 5vh, 3rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border: 1px solid rgba(255, 243, 176, 0.5);
+  outline: 1px solid var(--hunyadi);
+  outline-offset: 7px;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  line-height: 1.85;
+  color: var(--vanilla);
+  text-align: left;
+}

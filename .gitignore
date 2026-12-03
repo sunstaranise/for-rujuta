@@ -1,0 +1,16 @@
+﻿# Operating system clutter
+.DS_Store
+Thumbs.db
+
+# Local secrets (never commit these)
+.env
+.env.*
+
+
+# Claude's local preview settings
+.claude/
+
+# Darkroom photos added on this laptop stay off GitHub (the repo is public).
+# Online, photos are uploaded to Supabase's private storage instead.
+assets/photos/*
+!assets/photos/.gitkeep

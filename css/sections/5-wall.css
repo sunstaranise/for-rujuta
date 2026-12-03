@@ -1,0 +1,199 @@
+/*
+ * SECTION 5: POSTER WALL, "Blue cut-paper gig posters"
+ * Inspiration: blue gingham + blue stars on cream, blue cut-paper alphabet,
+ *              blue letterpress woodtype, Florence + the Machine cut-paper poster
+ * Palette (strict): Retro 70s blues (bleu roi #0F3D80, bleu marine #133855, bleu petrole #104966,
+ *   bleu grise #496C80) + gingham inspo (#98ABB9, #60728C, cream #FDF3E0, star navy #242B79)
+ *   + small pops from the 70s palette (mustard #C28311, fuchsia #BA315A, orange #DE7115)
+ * Fonts (free stand-ins): Londrina Solid (cut-paper lettering), Anton (woodtype)
+ */
+#wall {
+  --ink: #fdf3e0;
+  --accent: #fdf3e0;
+  --title-font: "Londrina Solid", sans-serif;
+  --body-font: "Londrina Solid", sans-serif;
+  --desc-color: #98abb9;
+  --title-shadow: 4px 4px 0 #0f3d80, 8px 8px 0 #242b79;
+  --star-colors: #fdf3e0, #98abb9, #496c80;
+  --star-stroke: none;
+}
+
+#wall .section-title {
+  font-weight: 900;
+  font-size: clamp(3rem, 11vw, 7rem);
+}
+
+/* ---------- Toolbar ---------- */
+.wall-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.5rem;
+}
+
+.wall-add {
+  padding: 0.75rem 1.6rem;
+  border-radius: 999px;
+  background: #fdf3e0;
+  color: #0f3d80;
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 900;
+  font-size: 1.25rem;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #242b79;
+  transition: translate 0.2s var(--smooth), box-shadow 0.2s;
+}
+
+.wall-add:hover {
+  translate: -2px -2px;
+  box-shadow: 6px 6px 0 #242b79;
+}
+
+.wall-tip {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: 1rem;
+  color: #98abb9;
+}
+
+/* ---------- The wall itself: full screen width, as tall as it needs to be ---------- */
+.wall-viewport {
+  width: 100vw;
+  margin: 0.5rem calc(50% - 50vw) 0;
+  padding: 0 clamp(10px, 2vw, 28px) 1.5rem;
+  overflow-x: auto; /* on small screens she can swipe sideways across the wall */
+  overflow-y: hidden;
+}
+
+.wall-board {
+  --bw: 1200px; /* the board's width in pixels, kept up to date by wall.js */
+  position: relative;
+  width: 100%;
+  min-width: 1000px;
+  min-height: 900px;
+  border-radius: 4px;
+  /* gingham, from the inspiration */
+  background-color: #fdf3e0;
+  background-image:
+    linear-gradient(90deg, rgba(152, 171, 185, 0.6) 50%, transparent 50%),
+    linear-gradient(rgba(152, 171, 185, 0.6) 50%, transparent 50%);
+  background-size: 44px 44px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 12px #fdf3e0, inset 0 0 80px rgba(19, 56, 85, 0.25);
+}
+
+/* ---------- Posters ---------- */
+.poster {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * var(--bw));
+  width: calc(var(--w) * var(--bw));
+  aspect-ratio: var(--ratio-w, 2) / var(--ratio-h, 3);
+  rotate: var(--rot, 0deg);
+  z-index: var(--z, 1);
+  touch-action: none; /* lets her drag posters with a finger without scrolling the page */
+  user-select: none;
+  cursor: grab;
+  box-shadow: 0 12px 22px rgba(19, 56, 85, 0.35);
+  transition: box-shadow 0.25s;
+}
+
+.poster.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 26px 40px rgba(19, 56, 85, 0.45);
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Placeholder poster design (cut-paper style) */
+.poster-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8%;
+  background: var(--poster-bg);
+  color: var(--poster-ink);
+  font-family: "Londrina Solid", sans-serif;
+  overflow: hidden;
+}
+
+.poster-placeholder::before {
+  /* a big cut-paper shape, like the Florence poster's coloured pieces */
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  width: 55%;
+  aspect-ratio: 1;
+  background: var(--poster-pop);
+  clip-path: polygon(0 10%, 85% 0, 100% 80%, 15% 100%);
+  opacity: 0.9;
+}
+
+.poster-placeholder strong {
+  position: relative;
+  font-weight: 900;
+  font-size: calc(var(--w) * var(--bw) * 0.16);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.poster-placeholder span {
+  position: relative;
+  font-size: calc(var(--w) * var(--bw) * 0.075);
+  opacity: 0.8;
+}
+
+/* The pin */
+.poster::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 4%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f08aa6, #ba315a 60%, #6e1c38);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* ---------- Handles (only on the selected poster) ---------- */
+.handle {
+  position: absolute;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  display: none;
+  place-items: center;
+  border: 2px solid #fdf3e0;
+  border-radius: 50%;
+  background: #0f3d80;
+  color: #fdf3e0;
+  font-size: 15px;
+  line-height: 1;
+  touch-action: none;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.poster.is-selected {
+  outline: 2px dashed #0f3d80;
+  outline-offset: 6px;
+}
+
+.poster.is-selected .handle {
+  display: grid;
+}
+
+.handle-rotate { top: -15px; right: -15px; cursor: alias; }
+.handle-resize { bottom: -15px; right: -15px; cursor: nwse-resize; }
+.handle-delete { top: -15px; left: -15px; cursor: pointer; background: #ba315a; }

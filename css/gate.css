@@ -1,0 +1,96 @@
+/*
+ * LOGIN GATE (online mode only). Uses the countdown's palette:
+ * Dark slate gray #335C67, Hunyadi yellow #E09F3E, Vanilla #FFF3B0, Auburn #9E2A2B
+ */
+.is-locked .section {
+  visibility: hidden; /* nothing shows behind the gate */
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at 50% 35%, #3f6e7a, #335c67 45%, #1f3a42);
+  transition: opacity 0.7s ease;
+}
+
+.gate.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gate-card {
+  display: grid;
+  gap: 1rem;
+  width: min(86vw, 340px);
+  padding: 2rem 1.8rem 1.6rem;
+  border: 1px solid rgba(224, 159, 62, 0.6);
+  background: rgba(31, 58, 66, 0.6);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  text-align: left;
+}
+
+.gate-star {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.4rem;
+  fill: #e09f3e;
+  filter: drop-shadow(3px 3px 0 #9e2a2b);
+  animation: gate-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes gate-twinkle {
+  50% { transform: rotate(18deg) scale(1.08); }
+}
+
+.gate-card label {
+  display: grid;
+  gap: 0.35rem;
+  font: 600 0.7rem "Josefin Sans", sans-serif;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #e09f3e;
+}
+
+.gate-card input {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(255, 243, 176, 0.35);
+  background: rgba(255, 243, 176, 0.08);
+  color: #fff3b0;
+  font: 400 1rem "Josefin Sans", sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.gate-card input:focus {
+  outline: 2px solid #e09f3e;
+  outline-offset: 1px;
+}
+
+.gate-card button {
+  margin-top: 0.4rem;
+  padding: 0.75rem;
+  border: none;
+  background: #e09f3e;
+  color: #1f3a42;
+  font: 900 1.2rem "Bodoni Moda", serif;
+  font-style: italic;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #9e2a2b;
+}
+
+.gate-card button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.gate-error {
+  min-height: 1.2em;
+  margin: 0;
+  font: 400 0.9rem "Josefin Sans", sans-serif;
+  color: #fff3b0;
+  text-align: center;
+}

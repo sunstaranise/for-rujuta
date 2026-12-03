@@ -1,0 +1,224 @@
+/*
+ * SECTION 6: LITTLE BY LITTLE, "a jar of paper stars"
+ * Inspiration: the Electric palette (loud and poppy), on a deep electric night
+ * Palette (strict): Electric #5C30FF, Chilli #E63C23, Xanthous #F6BC3F, Champagne #FFE8CE
+ * Background: #1B0E4D, a deep, darkened Electric (vibrant but darker)
+ * Fonts (free stand-ins): Fraunces black italic (title), Kalam (handwriting)
+ */
+#goals {
+  --ink: #ffe8ce;
+  --accent: #f6bc3f;
+  --title-font: "Fraunces", serif;
+  --body-font: "Kalam", cursive;
+  --desc-color: #ffe8ce;
+  --title-shadow: 4px 4px 0 #e63c23, 8px 8px 0 #5c30ff;
+  --star-colors: #5c30ff, #f6bc3f, #e63c23, #ffe8ce;
+  --star-stroke: none;
+}
+
+#goals .section-title {
+  font-style: italic;
+  font-weight: 900;
+}
+
+/* ---------- Layout: writing card + jar ---------- */
+.goals-stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(2rem, 7vw, 6rem);
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.goals-stage[hidden],
+.goals-reveal[hidden] {
+  display: none;
+}
+
+/* ---------- The writing card ---------- */
+.goal-card {
+  position: relative;
+  width: min(88vw, 440px);
+  padding: 1.8rem 1.8rem 1.4rem;
+  text-align: left;
+  background:
+    linear-gradient(90deg, transparent 2.4rem, rgba(230, 60, 35, 0.5) 2.4rem 2.5rem, transparent 2.5rem),
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(92, 48, 255, 0.18) 33px 34px),
+    #ffe8ce;
+  color: #1b0e4d;
+  border-radius: 4px;
+  rotate: -1.5deg;
+  box-shadow: 10px 10px 0 #5c30ff, 0 30px 50px rgba(0, 0, 0, 0.45);
+}
+
+.goal-date {
+  margin: 0 0 0.2rem 1.2rem;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.5rem;
+  color: #e63c23;
+}
+
+.goal-card textarea {
+  display: block;
+  width: calc(100% - 1.2rem);
+  margin: 0.4rem 0 0 1.2rem;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: #1b0e4d;
+  font-family: "Kalam", cursive;
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 34px;
+}
+
+.goal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+
+.goal-seal {
+  flex: 0 0 auto;
+  padding: 0.65rem 1.5rem;
+  border: 3px solid #1b0e4d;
+  border-radius: 999px;
+  background: #e63c23;
+  color: #ffe8ce;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #1b0e4d;
+  transition: translate 0.15s, box-shadow 0.15s;
+}
+
+.goal-seal:hover { translate: -2px -2px; box-shadow: 6px 6px 0 #1b0e4d; }
+.goal-seal:active { translate: 2px 2px; box-shadow: 1px 1px 0 #1b0e4d; }
+.goal-seal:disabled { cursor: wait; }
+
+/* ---------- The jar ---------- */
+.goal-jar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.goal-jar {
+  width: min(70vw, 300px);
+  overflow: visible;
+  filter: drop-shadow(0 0 30px rgba(92, 48, 255, 0.55));
+}
+
+.goal-count {
+  margin: 0.8rem 0 0;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.8rem;
+  color: #f6bc3f;
+}
+
+.goal-opens {
+  margin: 0.2rem 0 0;
+  font-family: "Kalam", cursive;
+  font-size: 1.05rem;
+  color: #ffe8ce;
+  opacity: 0.75;
+}
+
+/* the folded chit on its way into the jar */
+.goal-chit-fly {
+  position: fixed;
+  z-index: 50;
+  border: 1.5px solid #1b0e4d;
+  border-radius: 2px;
+  background-image: linear-gradient(transparent calc(50% - 0.5px), rgba(27, 14, 77, 0.3) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* the count, and the little "+1" that rises from it */
+.goal-count {
+  position: relative;
+}
+
+.goal-count-num {
+  display: inline-block;
+}
+
+.goal-plus {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  margin-left: -1em;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.6rem;
+  color: #e63c23;
+  pointer-events: none;
+}
+
+/* ---------- Birthday reveal: every entry, oldest first ---------- */
+.goals-reveal {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.goals-reveal-intro {
+  margin: 0 0 2rem;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  color: #f6bc3f;
+}
+
+.goals-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.6rem;
+}
+
+.goal-entry {
+  padding: 1.2rem 1.3rem;
+  text-align: left;
+  background: #ffe8ce;
+  color: #1b0e4d;
+  rotate: var(--tilt, 0deg);
+  box-shadow: 6px 6px 0 #5c30ff;
+}
+
+.goal-entry-day {
+  margin: 0;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.3rem;
+  color: #e63c23;
+}
+
+.goal-entry-date {
+  margin: 0 0 0.5rem;
+  font-family: "Kalam", cursive;
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+.goal-entry-text {
+  margin: 0;
+  font-family: "Kalam", cursive;
+  font-size: 1.1rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,347 @@
+/*
+ * SECTION 3: FILM ROLL, "70s analog darkroom"
+ * Inspiration: Outside Lands groovy lettering, black letterpress woodtype, analog film
+ * Palette (strict, Retro 70s): orange #DE7115, mustard #C28311, terracotta #A24C1D,
+ *   chocolate #935D27, olive #8F753A, beige chaud #C49F56, bleu petrole #104966, noir #271F12
+ * Background: a deep petrol (#0B3540, a darker bleu petrole) so it doesn't blend into the fortune's brown
+ * Fonts (free stand-ins): Shrikhand (groovy title), Anton (woodtype edge markings)
+ */
+#film {
+  --ink: #c49f56;
+  --accent: #de7115;
+  --title-font: "Shrikhand", cursive;
+  --body-font: "Anton", sans-serif;
+  --desc-font: "Bodoni Moda", serif;
+  --desc-color: #c49f56;
+  --title-shadow: 3px 3px 0 #c28311, 6px 6px 0 #a24c1d, 9px 9px 0 #5c5c1e;
+  --star-colors: #de7115, #c28311, #a24c1d, #8f753a;
+  --star-stroke: none;
+}
+
+#film .section-desc {
+  font-style: italic;
+}
+
+/* Warm glowing darkroom safelight */
+.safelight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(222, 113, 21, 0.22), transparent 55%),
+    radial-gradient(ellipse at 50% 85%, rgba(162, 76, 29, 0.3), transparent 60%);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+
+/* ---------- The roll: five strips, one below another ---------- */
+.film-roll {
+  /* break out to the full width of the screen */
+  width: 100vw;
+  margin: 1rem calc(50% - 50vw) 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.5vw, 26px);
+}
+
+.film-strip {
+  overflow: hidden;
+  /* each strip sits at its own slight angle, like loose negatives on a light table */
+  rotate: var(--tilt, 0deg);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+}
+
+/* The moving part. It holds the frames twice, so it can loop forever without a gap. */
+.film-track {
+  display: flex;
+  width: max-content;
+  padding: 26px 0;
+  /* orange-brown film base */
+  background-color: #a24c1d;
+  background-image:
+    /* sprocket holes along the top and bottom */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26'><rect x='7' y='8' width='12' height='10' rx='2.5' fill='%23271F12'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26'><rect x='7' y='8' width='12' height='10' rx='2.5' fill='%23271F12'/></svg>"),
+    linear-gradient(180deg, #935d27, #a24c1d 30%, #a24c1d 70%, #935d27);
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-position: 0 0, 0 100%, 0 0;
+  background-size: 26px 26px, 26px 26px, 100% 100%;
+  animation: film-flow var(--duration, 60s) linear infinite;
+  animation-direction: var(--direction, normal);
+}
+
+.film-strip:hover .film-track {
+  animation-play-state: paused;
+}
+
+@keyframes film-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- A single frame ---------- */
+.film-frame {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(150px, 19vw, 280px);
+  aspect-ratio: 3 / 2;
+  margin-right: 10px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  overflow: visible;
+  background: #271f12;
+  transition: translate 0.5s var(--smooth), filter 0.4s;
+}
+
+.film-frame:hover,
+.film-frame:focus-visible {
+  translate: 0 -6px;
+  filter: brightness(1.25) saturate(1.1);
+}
+
+/* The (placeholder) undeveloped image: a negative looks inverted, so warm
+   things show up blue, which is why bleu petrole appears inside the frames */
+.film-frame .negative {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at var(--x1, 35%) var(--y1, 45%), rgba(16, 73, 102, 0.95), transparent 38%),
+    radial-gradient(ellipse at var(--x2, 70%) var(--y2, 60%), rgba(73, 108, 128, 0.85), transparent 34%),
+    linear-gradient(135deg, #de7115, #a24c1d 60%, #935d27);
+  filter: contrast(1.05);
+}
+
+/* Woodtype edge markings printed on the film base */
+.film-frame .edge {
+  position: absolute;
+  left: 4px;
+  bottom: -22px;
+  font-family: "Anton", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: #c28311;
+  white-space: nowrap;
+}
+
+.film-frame .edge-top {
+  bottom: auto;
+  top: -22px;
+  left: auto;
+  right: 6px;
+  color: #c49f56;
+  opacity: 0.8;
+}
+
+/* the hint and the "develop them all" button, side by side */
+.film-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.develop-all {
+  padding: 0.55rem 1.3rem;
+  border: 1px solid #c49f56;
+  border-radius: 999px;
+  background: transparent;
+  color: #c49f56;
+  font-family: "Bodoni Moda", serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.4s var(--smooth), color 0.4s var(--smooth), opacity 0.6s var(--smooth);
+}
+
+.develop-all:hover,
+.develop-all:focus-visible {
+  background: #c49f56;
+  color: #0b3540;
+}
+
+.develop-all:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.develop-all[hidden] {
+  display: none;
+}
+
+#film .hint {
+  font-family: "Bodoni Moda", serif;
+  font-style: italic;
+  color: #c49f56;
+}
+
+/* ---------- Frames she has already developed show the real photo ---------- */
+.film-frame .developed-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.15) contrast(1.05);
+  animation: developed-in 1.2s ease-out;
+}
+
+@keyframes developed-in {
+  from { opacity: 0; filter: sepia(0.8) brightness(0.6); }
+}
+
+/* the strips hold still while a photo is being developed */
+#film.is-viewing .film-track {
+  animation-play-state: paused;
+}
+
+/* ---------- The darkroom viewer ---------- */
+.darkroom {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.darkroom[hidden] {
+  display: none;
+}
+
+/* dim room, lit by an orange safelight */
+.darkroom-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(222, 113, 21, 0.28), transparent 60%),
+    rgba(18, 12, 6, 0.92);
+  cursor: pointer;
+}
+
+.darkroom-frame {
+  position: relative;
+  width: min(90vw, 860px, calc((100svh - 9rem) * 1.5));
+}
+
+/* the big frame keeps its film base and sprocket holes */
+.darkroom-film {
+  position: relative;
+  padding: clamp(26px, 4.5vw, 40px) clamp(10px, 2vw, 18px);
+  background-color: #a24c1d;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><rect x='10' y='11' width='16' height='14' rx='3' fill='%23140C06'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><rect x='10' y='11' width='16' height='14' rx='3' fill='%23140C06'/></svg>"),
+    linear-gradient(180deg, #935d27, #a24c1d 25%, #a24c1d 75%, #935d27);
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-position: 0 0, 0 100%, 0 0;
+  background-size: clamp(24px, 4.5vw, 36px) clamp(24px, 4.5vw, 36px), clamp(24px, 4.5vw, 36px) clamp(24px, 4.5vw, 36px), 100% 100%;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.7), 0 0 120px rgba(222, 113, 21, 0.25);
+}
+
+.darkroom-photo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #140c06;
+}
+
+.darkroom-photo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.darkroom-positive {
+  transition: filter 0.35s ease-out;
+}
+
+.darkroom-photo.is-finishing .darkroom-positive {
+  transition: filter 1.6s ease-out;
+}
+
+.darkroom-negative {
+  touch-action: none; /* rubbing with a finger doesn't scroll the page */
+  cursor: grab;
+  outline: none;
+  transition: opacity 1.4s ease-in;
+}
+
+.darkroom-negative:active {
+  cursor: grabbing;
+}
+
+.darkroom-photo.is-developed .darkroom-negative {
+  pointer-events: none;
+}
+
+/* a fingertip that rubs back and forth, showing her what to do */
+.darkroom-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: rgba(255, 232, 206, 0.85);
+  box-shadow: 0 0 0 8px rgba(255, 232, 206, 0.25), 0 6px 14px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: rub-hint 1.6s ease-in-out infinite;
+}
+
+.darkroom-hand[hidden] {
+  display: none;
+}
+
+@keyframes rub-hint {
+  0%, 100% { translate: -60px 10px; }
+  50% { translate: 60px -10px; }
+}
+
+.darkroom-edge {
+  position: absolute;
+  left: clamp(12px, 2vw, 20px);
+  /* printed in the strip of film between the sprocket holes and the picture */
+  bottom: calc(clamp(26px, 4.5vw, 40px) * 0.7);
+  font-family: "Anton", sans-serif;
+  font-size: clamp(0.5rem, 1.1vw, 0.7rem);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: #c28311;
+}
+
+.darkroom-edge-top {
+  top: calc(clamp(26px, 4.5vw, 40px) * 0.7);
+  bottom: auto;
+  left: auto;
+  right: clamp(12px, 2vw, 20px);
+  color: #c49f56;
+}
+
+.darkroom-close {
+  position: absolute;
+  top: clamp(10px, 3vw, 24px);
+  right: clamp(10px, 3vw, 24px);
+  width: 48px;
+  height: 48px;
+  border: 2px solid #c49f56;
+  border-radius: 50%;
+  background: rgba(18, 12, 6, 0.6);
+  color: #ffe8ce;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.darkroom-close:hover {
+  background: #a24c1d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .darkroom-hand { animation: none; }
+}

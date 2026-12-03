@@ -1,0 +1,138 @@
+/*
+ * SECTION 2: FORTUNE COOKIE
+ * Inspiration: magazine cut-out letters, dark background with multicolour outlined stars,
+ *              Lovely Mess handwritten font, "Done is Better than Perfect" (playful lettering on black)
+ * Palette: dark-stars background #2E2322 with its stars (#ED5A5A #5A8DCF #8EB6A3 #DC9560),
+ *          Electric palette for the cookie and paper (Xanthous #F6BC3F, Champagne #FFE8CE, Electric #5C30FF)
+ * Fonts: cut-out letters (title only), Patrick Hand (the handwritten fortune), Chewy (stand-in for Lovely Mess)
+ */
+#fortune {
+  --ink: #ffe8ce;
+  --accent: #ffe8ce;
+  --body-font: "Chewy", cursive;
+  --desc-font: "Chewy", cursive;
+  --desc-color: #f6bc3f;
+  --star-colors: #ed5a5a, #5a8dcf, #8eb6a3, #dc9560;
+  --star-stroke: #140e0d;
+}
+
+/* ---------- Cut-out letters ---------- */
+.cutout-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15em 0.45em;
+  line-height: 1;
+}
+
+.cutout-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.05em;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.45));
+}
+
+.cutout-letter {
+  display: inline-block;
+  padding: 0.06em 0.16em 0.1em;
+  line-height: 1;
+}
+
+#fortune .section-title {
+  font-size: clamp(2.6rem, 9vw, 5.5rem);
+}
+
+/* ---------- The cookie ---------- */
+.cookie-stage {
+  position: relative;
+  width: clamp(280px, 60vw, 480px);
+  height: clamp(220px, 40vw, 340px);
+  display: grid;
+  place-items: center;
+}
+
+.cookie {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 72%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 22px 18px rgba(0, 0, 0, 0.5));
+  animation: cookie-breathe 3.6s ease-in-out infinite;
+}
+
+.cookie-half {
+  display: block;
+  width: 50%;
+  height: auto;
+  overflow: visible;
+}
+
+.cookie-left { transform-origin: 100% 75%; }
+.cookie-right { transform-origin: 0% 75%; margin-left: -1px; }
+
+.cookie:hover .cookie-left { rotate: -3deg; }
+.cookie:hover .cookie-right { rotate: 3deg; }
+.cookie-half { transition: rotate 0.4s var(--smooth); }
+
+@keyframes cookie-breathe {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+.cookie.is-open {
+  animation: none;
+  cursor: default;
+}
+
+/* ---------- The paper slip ---------- */
+.fortune-slip {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: min(92vw, 560px);
+  padding: 1.1rem 1.4rem 1.2rem;
+  background:
+    repeating-linear-gradient(transparent 0 26px, rgba(46, 35, 34, 0.07) 26px 27px),
+    #ffe8ce;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  transform-origin: center;
+  transform: translate(-50%, -50%) scale(0.15, 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fortune-slip.is-out {
+  z-index: 3;
+  pointer-events: auto;
+}
+
+/* Used only if the animation library fails to load */
+.no-motion .fortune-slip.is-out {
+  transform: translate(-50%, -50%);
+  opacity: 1;
+}
+
+.cookie.is-open:hover .cookie-half {
+  rotate: 0deg;
+}
+
+/* The fortune itself: handwritten, easy to read, sitting on the slip's lines */
+.fortune-text {
+  margin: 0;
+  font-family: "Patrick Hand", cursive;
+  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  line-height: 27px;
+  letter-spacing: 0.01em;
+  color: #2e2322;
+}
+
+#fortune .hint {
+  font-family: "Chewy", cursive;
+  font-size: 1.1rem;
+  color: #ffe8ce;
+}
