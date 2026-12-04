@@ -85,7 +85,10 @@
 
 .cookie.is-open {
   animation: none;
-  cursor: default;
+}
+
+.fortune-slip.is-out {
+  cursor: pointer;
 }
 
 /* ---------- The paper slip ---------- */

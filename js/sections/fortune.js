@@ -7,13 +7,12 @@
  * Tap the cookie -> it trembles, snaps into two halves that fall apart,
  * and the paper slip slides out from between them with the fortune
  * handwritten on it.
- * Once opened, the same fortune stays for the rest of the day (remembered on this device).
- * Coming back later that day, the cookie cracks open again by itself
- * when it scrolls into view, so the animation is never lost.
+ * The cookie always starts closed and only opens when she taps it.
+ * Tapping again closes it, so she can crack it as many times as she likes.
+ * The fortune inside stays the same all day and changes at midnight (IST).
  */
 window.FortuneSection = (function () {
   const cfg = window.SITE_CONFIG;
-  const STORAGE_KEY = "fortune-opened-day";
 
   function todaysFortune() {
     const list = window.FORTUNES;
@@ -21,11 +20,6 @@ window.FortuneSection = (function () {
     const cycle = Math.floor(day / list.length); // which pass through the deck
     const order = RandomUtils.shuffledOrder(list.length, cfg.fortuneSeed + cycle);
     return list[order[day % list.length]];
-  }
-
-  function todayKey() {
-    const t = TimeUtils.todayIST();
-    return `${t.year}-${t.month}-${t.day}`;
   }
 
   function init() {
@@ -77,25 +71,28 @@ window.FortuneSection = (function () {
         .to(slip, { ...opened.slip, duration: 1.1, ease: "power2.out" }, "-=0.65");
     }
 
-    if (localStorage.getItem(STORAGE_KEY) === todayKey()) {
-      // Wait until the cookie is actually on screen, then crack it open
-      if (window.gsap && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const watcher = new IntersectionObserver((seen) => {
-          if (!seen[0].isIntersecting) return;
-          watcher.disconnect();
-          setTimeout(() => showOpen(true), 300);
-        }, { threshold: 0.6 });
-        watcher.observe(cookie);
-      } else {
-        showOpen(false);
+    // Tap again (on the cookie or the slip) and it closes back up, ready to crack again
+    function close() {
+      if (!cookie.classList.contains("is-open")) return;
+      cookie.classList.remove("is-open");
+      cookie.setAttribute("aria-label", "Crack open today's fortune cookie");
+      slip.classList.remove("is-out");
+      hint.textContent = "tap to crack it open";
+      if (!window.gsap) {
+        document.body.classList.remove("no-motion");
+        return;
       }
+      gsap.timeline()
+        .to(slip, { opacity: 0, scaleX: 0.15, scaleY: 0.6, y: 0, rotation: 0, duration: 0.5, ease: "power2.in" })
+        .to([left, right], { rotation: 0, x: 0, y: 0, duration: 0.7, ease: "back.out(1.6)" }, "-=0.15");
     }
 
+    // Always starts closed: it only opens when she taps it
     cookie.addEventListener("click", () => {
-      if (cookie.classList.contains("is-open")) return;
-      localStorage.setItem(STORAGE_KEY, todayKey());
-      showOpen(true);
+      if (cookie.classList.contains("is-open")) close();
+      else showOpen(true);
     });
+    slip.addEventListener("click", close);
   }
 
   return { init, todaysFortune };
