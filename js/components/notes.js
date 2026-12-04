@@ -5,7 +5,7 @@
  * (for example data-note="cats.fortune" shows NOTES.cats.fortune).
  *
  * EDIT MODE (for you, not for Rujuta): open the site with ?edit at the end,
- *   http://localhost:5500/?edit
+ *   http://localhost:5500/site.html?edit
  * Every note becomes a dashed box you can click and type into.
  * Press Save: online, your words are saved in Supabase (you must be logged in with
  * the editor account); while building, server.py writes them into content/notes.js.
@@ -46,6 +46,7 @@ window.Notes = (function () {
     descriptions: "description",
     cats: "cat note",
     shelf: "record shelf line",
+    cover: "your note to her",
   };
 
   function makeEditable(el) {

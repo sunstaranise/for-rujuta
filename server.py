@@ -3,7 +3,7 @@ Local preview server for building the site (runs only on your laptop).
 
 It does two things:
   1. Serves the website at http://localhost:5500 (like `python -m http.server`)
-  2. In edit mode (http://localhost:5500/?edit):
+  2. In edit mode (http://localhost:5500/site.html?edit):
      - the Save button sends your notes here, and this writes them into content/notes.js
      - photos you add are saved into assets/photos/ and listed in content/photos.js
 
@@ -28,7 +28,7 @@ PHOTOS_HEADER = """/*
  * ---------------
  * One entry per film frame, in order (frame 1 first). 30 frames in total.
  *
- * Easiest way to add photos: open http://localhost:5500/?edit and use "add photos"
+ * Easiest way to add photos: open http://localhost:5500/site.html?edit and use "add photos"
  * (fills the empty frames in order), or open a frame and press "add a photo here".
  * The photos are saved in assets/photos/ and this list updates itself.
  *
@@ -54,7 +54,7 @@ HEADER = """/*
  * YOUR PERSONAL NOTES
  * Every bit of personal writing on the site lives here.
  * Easiest way to write them: open the site with ?edit at the end of the address
- * (http://localhost:5500/?edit), click any dashed box, type, and press Save.
+ * (http://localhost:5500/site.html?edit), click any dashed box, type, and press Save.
  * Saving rewrites this file for you. You can also edit it here by hand.
  */
 """
@@ -131,5 +131,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print("Site running at http://localhost:5500  (edit mode: http://localhost:5500/?edit)")
+    print("Site running at http://localhost:5500  (edit mode: http://localhost:5500/site.html?edit)")
     ThreadingHTTPServer(("127.0.0.1", 5500), Handler).serve_forever()

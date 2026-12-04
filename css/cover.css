@@ -1,0 +1,250 @@
+/*
+ * THE COVER: a vintage gig poster
+ * Palette (taken from the screen-printed drawing in the middle):
+ *   ink teal #22343C, brick #BC5440, peach #E4A074, mustard #D9A441, cream paper #F2E8D5
+ * Fonts: Shrikhand (70s poster lettering), Anton (gig-poster small print),
+ *        Special Elite (typewriter, for your note)
+ */
+.cover-page {
+  background: #22343c;
+}
+
+.cover {
+  --ink: #f2e8d5;
+  --star-colors: #d9a441, #f2e8d5, #bc5440;
+  --star-stroke: none;
+  flex-direction: column;
+  gap: clamp(2rem, 5vh, 3rem);
+  padding-top: clamp(2rem, 6vh, 4rem);
+  padding-bottom: clamp(3rem, 8vh, 5rem);
+}
+
+/* ---------- The poster itself: a sheet of old cream paper ---------- */
+.poster-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(94vw, 780px);
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.9rem, 3vw, 2.2rem) clamp(1.2rem, 3vw, 2rem);
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 250, 238, 0.9), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(196, 160, 110, 0.35), transparent 55%),
+    #f2e8d5;
+  color: #22343c;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  rotate: -0.6deg;
+}
+
+/* paper grain + a slightly worn edge, printed over everything on the sheet */
+.poster-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  box-shadow: inset 0 0 60px rgba(120, 90, 50, 0.35);
+}
+
+.poster-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid #22343c;
+  font-family: "Anton", sans-serif;
+  font-size: clamp(0.7rem, 2vw, 0.95rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.poster-title {
+  margin: clamp(0.4rem, 1.5vw, 0.9rem) 0 clamp(0.6rem, 2vw, 1.2rem);
+  font-family: "Shrikhand", cursive;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 11.5vw, 6.6rem);
+  line-height: 0.95;
+  text-align: center;
+  color: #bc5440;
+  /* the classic misprinted two-colour poster shadow */
+  text-shadow: 3px 3px 0 #d9a441, 6px 6px 0 #22343c;
+}
+
+/* ---------- The collage ---------- */
+.collage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.98;
+}
+
+.piece {
+  position: absolute;
+  margin: 0;
+  left: var(--l);
+  top: var(--t);
+  width: var(--w);
+  rotate: var(--r, 0deg);
+  z-index: var(--z, 1);
+  box-shadow: 0 8px 18px rgba(34, 52, 60, 0.35);
+}
+
+.piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* faded, like it's been on a wall for years */
+  filter: sepia(0.28) saturate(0.82) contrast(1.06) brightness(0.98);
+}
+
+/* torn paper edges */
+.piece.torn {
+  box-shadow: none;
+  filter: drop-shadow(0 6px 10px rgba(34, 52, 60, 0.35));
+}
+
+.piece.torn img {
+  clip-path: polygon(0% 2%, 6% 0%, 13% 1.5%, 21% 0%, 30% 1.8%, 39% 0.3%, 48% 2%, 57% 0%, 66% 1.6%, 75% 0.2%, 84% 1.9%, 92% 0%, 100% 1.5%,
+    99% 10%, 100% 22%, 98.6% 35%, 100% 48%, 98.8% 61%, 100% 74%, 98.7% 87%, 100% 98.5%,
+    93% 100%, 85% 98.3%, 76% 100%, 67% 98.6%, 58% 100%, 49% 98.2%, 40% 100%, 31% 98.5%, 22% 100%, 13% 98.4%, 5% 100%, 0% 98%,
+    1.2% 88%, 0% 75%, 1.4% 62%, 0% 49%, 1.3% 36%, 0% 23%, 1.1% 11%);
+}
+
+/* printed photo with a white border and a strip of tape */
+.piece.taped {
+  padding: 3.5%;
+  background: #fbf6ea;
+}
+
+.piece.taped::after {
+  content: "";
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  width: 44%;
+  height: 11%;
+  max-height: 26px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgba(217, 164, 65, 0.55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* a little sticker slapped on top */
+.piece.sticker {
+  padding: 2.5%;
+  border-radius: 10px;
+  background: #fbf6ea;
+}
+
+.piece.sticker img {
+  border-radius: 7px;
+}
+
+/* the two of you, in the middle of it all */
+.piece.centre {
+  --l: 22%;
+  --t: 26%;
+  --w: 56%;
+  --r: -2deg;
+  --z: 10;
+  padding: 2.4%;
+  background: #f2e8d5;
+  box-shadow: 0 18px 40px rgba(34, 52, 60, 0.5), 0 0 0 3px #22343c;
+}
+
+.piece.centre img {
+  filter: none;
+}
+
+/* where each picture sits (percent of the collage), its size and tilt */
+.c01 { --l: 0%;   --t: 2%;   --w: 24%; --r: -6deg; --z: 2; }   /* Community */
+.c02 { --l: 21%;  --t: -1%;  --w: 26%; --r: 3deg;  --z: 3; }   /* Breaking Bad */
+.c03 { --l: 48%;  --t: 3%;   --w: 23%; --r: -3deg; --z: 2; }   /* ZNMD */
+.c04 { --l: 73%;  --t: 0%;   --w: 27%; --r: 5deg;  --z: 3; }   /* Currents */
+.c05 { --l: -2%;  --t: 32%;  --w: 27%; --r: 4deg;  --z: 4; }   /* the doodled portraits */
+.c06 { --l: 72%;  --t: 38%;  --w: 29%; --r: -5deg; --z: 4; }   /* Twin Peaks */
+.c07 { --l: -1%;  --t: 63%;  --w: 34%; --r: -3deg; --z: 12; }  /* The Office */
+.c08 { --l: 72%;  --t: 61%;  --w: 26%; --r: 4deg;  --z: 12; }  /* New Girl */
+.c09 { --l: 31%;  --t: 69%;  --w: 19%; --r: -4deg; --z: 12; }  /* Dog Day Afternoon */
+.c10 { --l: 51%;  --t: 72%;  --w: 20%; --r: 6deg;  --z: 12; }  /* Azumanga */
+.c11 { --l: 64%;  --t: 21%;  --w: 16%; --r: -9deg; --z: 13; }  /* the scream sticker */
+
+.poster-rule {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: clamp(0.8rem, 2vw, 1.4rem);
+  padding-top: 0.6rem;
+  border-top: 2px solid #22343c;
+  color: #bc5440;
+  font-size: 1.1rem;
+}
+
+/* ---------- Your note ---------- */
+.cover-note {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 640px);
+  margin: 0;
+  padding: clamp(1.2rem, 3vw, 1.8rem) clamp(1.2rem, 3vw, 2rem);
+  background: #f2e8d5;
+  color: #22343c;
+  font-family: "Special Elite", monospace;
+  font-size: clamp(1rem, 2.6vw, 1.15rem);
+  line-height: 1.75;
+  white-space: pre-line;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  rotate: 0.5deg;
+}
+
+/* no note yet: nothing shows (in edit mode the empty box shows so you can write) */
+body:not(.is-editing) .cover-note:empty {
+  display: none;
+}
+
+/* ---------- The enter button: a ticket stub ---------- */
+.enter-ticket {
+  position: relative;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  min-width: 220px;
+  padding: 1rem 3rem;
+  /* the notches on each end, like a real ticket */
+  background:
+    radial-gradient(circle at 0 50%, transparent 14px, #d9a441 15px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 14px, #d9a441 15px) right / 51% 100% no-repeat;
+  color: #22343c;
+  text-decoration: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+  transition: translate 0.35s var(--spring), rotate 0.35s var(--spring);
+}
+
+.enter-ticket::before {
+  /* the dashed tear line */
+  content: "";
+  position: absolute;
+  inset: 8px 22px;
+  border: 2px dashed rgba(34, 52, 60, 0.55);
+  pointer-events: none;
+}
+
+.enter-word {
+  font-family: "Anton", sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  padding-left: 0.4em; /* balances the letter spacing */
+}
+
+.enter-ticket:hover,
+.enter-ticket:focus-visible {
+  translate: 0 -4px;
+  rotate: -2deg;
+}
+
+/* the edit bar's photo and jar-line tools belong to the main site, not the cover */
+.cover-page .edit-photos,
+.cover-page .edit-reveal {
+  display: none;
+}

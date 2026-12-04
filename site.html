@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Rujuta</title>
+
+  <!-- TEMPORARY stand-in fonts (Google Fonts). Final fonts are chosen in Stage 4. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@1,9..144,900&family=Kalam:wght@400;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,900;1,6..96,400&family=Chewy&family=Josefin+Sans:wght@300;400;600&family=Londrina+Solid:wght@400;900&family=Patrick+Hand&family=Shrikhand&family=Ultra&family=Yesteryear&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/sections/1-intro.css" />
+  <link rel="stylesheet" href="css/sections/2-fortune.css" />
+  <link rel="stylesheet" href="css/sections/3-film.css" />
+  <link rel="stylesheet" href="css/sections/4-jukebox.css" />
+  <link rel="stylesheet" href="css/sections/5-wall.css" />
+  <link rel="stylesheet" href="css/sections/6-goals.css" />
+  <link rel="stylesheet" href="css/cats.css" />
+  <link rel="stylesheet" href="css/edit.css" />
+  <link rel="stylesheet" href="css/gate.css" />
+</head>
+<body>
+  <!-- Film-grain texture over the whole page, for an analog feel -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ SECTION 1: BIRTHDAY INTRODUCTION ============ -->
+  <!-- data-bg = the page colour while this section is on screen (the colours blend while scrolling) -->
+  <section id="intro" class="section" data-stars data-bg="#335C67">
+
+    <!-- Editorial poster frame, inspired by the Palmore poster: hairlines + small corner text -->
+    <div class="poster-frame" aria-hidden="true">
+      <span class="frame-line frame-top"></span>
+      <span class="frame-line frame-bottom"></span>
+      <span class="corner corner-tl">For Rujuta</span>
+      <span class="corner corner-tr">08 &middot; 10</span>
+      <span class="corner corner-br">N&ordm; 01</span>
+    </div>
+
+    <div class="section-inner intro-inner">
+
+      <!-- Shown every day EXCEPT 8 October -->
+      <div class="intro-mode" id="intro-countdown-mode">
+        <p class="intro-kicker">the countdown</p>
+
+        <div class="intro-hero" aria-live="polite">
+          <span class="odometer odometer-days" data-unit="days" data-digits="3"></span>
+          <span class="intro-script">days</span>
+        </div>
+
+        <div class="intro-clock">
+          <div class="clock-unit"><span class="odometer" data-unit="hours" data-digits="2"></span><span class="clock-label">hours</span></div>
+          <div class="clock-unit"><span class="odometer" data-unit="minutes" data-digits="2"></span><span class="clock-label">minutes</span></div>
+          <div class="clock-unit"><span class="odometer" data-unit="seconds" data-digits="2"></span><span class="clock-label">seconds</span></div>
+        </div>
+
+        <p class="intro-tag">until the eighth of October</p>
+      </div>
+
+      <!-- A cat peeking over a note card (js/components/cats.js). Notes: content/notes.js -->
+      <div data-cat="intro"></div>
+
+      <!-- Shown ONLY on 8 October, every year -->
+      <div class="intro-mode" id="intro-birthday-mode" hidden>
+        <h1 class="bday-title">
+          <span class="bday-happy">Happy</span>
+          <span class="bday-script">Birthday</span>
+        </h1>
+        <p class="bday-name">Rujuta</p>
+        <article class="letter" id="letter">
+          <p class="placeholder">[ The birthday letter goes here. ]</p>
+        </article>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2: DAILY FORTUNE COOKIE ============ -->
+  <section id="fortune" class="section" data-stars data-bg="#2E2322">
+    <div class="section-inner">
+      <h2 class="section-title cutout" data-cutout="Today's Fortune"></h2>
+      <p class="section-desc" data-note="descriptions.fortune"></p>
+
+      <div class="cookie-stage" id="cookie-stage">
+        <!-- The paper slip sits between the two halves and slides out when the cookie breaks -->
+        <div class="fortune-slip" id="fortune-slip" aria-live="polite">
+          <p class="fortune-text" id="fortune-text"></p>
+        </div>
+        <button class="cookie" id="cookie" type="button" aria-label="Crack open today's fortune cookie">
+          <svg class="cookie-half cookie-left" viewBox="0 0 130 160" aria-hidden="true">
+            <defs>
+              <radialGradient id="cookie-bake" cx="38%" cy="32%" r="75%">
+                <stop offset="0%" stop-color="#FFE8CE" />
+                <stop offset="35%" stop-color="#F6BC3F" />
+                <stop offset="80%" stop-color="#C28311" />
+                <stop offset="100%" stop-color="#935D27" />
+              </radialGradient>
+            </defs>
+            <path d="M130 20 C 76 16, 20 52, 6 124 C 30 138, 70 130, 98 112 C 112 104, 122 108, 130 120 Z" fill="url(#cookie-bake)" />
+            <path d="M130 120 C 118 98, 98 92, 80 112 C 98 122, 116 126, 130 120 Z" fill="#935D27" opacity="0.75" />
+            <path d="M128 26 C 126 60, 126 90, 128 116" fill="none" stroke="#935D27" stroke-width="3" opacity="0.35" />
+            <ellipse cx="72" cy="50" rx="30" ry="10" fill="#FFE8CE" opacity="0.5" transform="rotate(-28 72 50)" />
+          </svg>
+          <svg class="cookie-half cookie-right" viewBox="0 0 130 160" aria-hidden="true">
+            <g transform="translate(130 0) scale(-1 1)">
+              <path d="M130 20 C 76 16, 20 52, 6 124 C 30 138, 70 130, 98 112 C 112 104, 122 108, 130 120 Z" fill="url(#cookie-bake)" />
+              <path d="M130 120 C 118 98, 98 92, 80 112 C 98 122, 116 126, 130 120 Z" fill="#935D27" opacity="0.75" />
+              <path d="M128 26 C 126 60, 126 90, 128 116" fill="none" stroke="#935D27" stroke-width="3" opacity="0.35" />
+            </g>
+          </svg>
+        </button>
+      </div>
+      <p class="hint" id="fortune-hint">tap to crack it open</p>
+      <div data-cat="fortune" data-side="right"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3: FILM ROLL ============ -->
+  <section id="film" class="section" data-stars data-bg="#0B3540">
+    <div class="safelight" aria-hidden="true"></div>
+    <div class="section-inner section-inner-wide">
+      <h2 class="section-title">The Darkroom</h2>
+      <p class="section-desc" data-note="descriptions.film"></p>
+      <div class="film-roll" id="film-roll">
+        <!-- Five negative strips are generated by js/sections/film.js -->
+      </div>
+      <div class="film-actions">
+        <p class="hint">tap a frame, then rub it to develop the photo</p>
+        <button type="button" class="develop-all" id="develop-all">develop them all</button>
+      </div>
+      <div data-cat="film" data-side="left"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 4: JUKEBOX ============ -->
+  <section id="jukebox" class="section" data-stars data-bg="#442761">
+    <div class="jb-spotlight" aria-hidden="true"></div>
+    <div class="section-inner section-inner-wide">
+      <h2 class="section-title jb-heading">The Jukebox</h2>
+      <p class="section-desc" data-note="descriptions.jukebox"></p>
+
+      <div class="jb-stage">
+        <div class="jukebox" id="jukebox-machine">
+          <div class="jb-top">
+            <div class="jb-tubes" aria-hidden="true"></div>
+            <div class="jb-glass">
+              <div class="jb-record" id="jb-record">
+                <div class="jb-label"></div>
+              </div>
+              <div class="jb-arm" id="jb-arm"><span class="jb-arm-head"></span></div>
+              <div class="jb-reflection" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="jb-panel">
+            <div class="jb-titlestrip">
+              <span class="jb-roll" id="jb-roll">press shuffle</span>
+            </div>
+            <div class="jb-controls">
+              <span class="jb-day" id="jb-day"></span>
+              <button class="jb-shuffle" id="jb-shuffle" type="button">shuffle</button>
+            </div>
+          </div>
+          <div class="jb-grille" aria-hidden="true"></div>
+          <div class="jb-base" aria-hidden="true"></div>
+        </div>
+
+        <article class="jb-now" id="jb-now" hidden>
+          <div class="jb-now-head">
+            <img class="jb-now-art" id="jb-now-art" alt="" width="104" height="104">
+            <div>
+              <p class="jb-now-kicker" id="jb-now-kicker">today's song</p>
+              <h3 class="jb-now-title" id="jb-now-title"></h3>
+              <p class="jb-now-artist" id="jb-now-artist"></p>
+            </div>
+          </div>
+          <a class="jb-now-link" id="jb-now-link" target="_blank" rel="noopener">listen on Spotify</a>
+        </article>
+      </div>
+
+      <div class="jb-library" id="jb-library" hidden>
+        <h3 class="jb-library-title">the record shelf</h3>
+        <p class="jb-library-desc" data-note="shelf"></p>
+        <div class="jb-shelf" id="jb-shelf"></div>
+      </div>
+      <div data-cat="jukebox" data-side="right"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5: POSTER WALL ============ -->
+  <section id="wall" class="section" data-stars data-bg="#133855">
+    <div class="section-inner section-inner-wide">
+      <h2 class="section-title">Rujuta's Wall</h2>
+      <p class="section-desc" data-note="descriptions.wall"></p>
+
+      <div data-cat="wall" data-side="left"></div>
+
+      <div class="wall-toolbar">
+        <label class="wall-add">
+          + add a poster
+          <input type="file" accept="image/*" id="wall-upload" hidden />
+        </label>
+        <button type="button" class="wall-save" id="wall-save">save this wall</button>
+        <span class="wall-tip">drag to move &middot; corner handles to turn and resize &middot; saves by itself</span>
+      </div>
+
+      <div class="wall-viewport">
+        <div class="wall-board" id="wall-board">
+          <!-- Posters are placed here by js/sections/wall.js -->
+        </div>
+      </div>
+
+      <!-- Every wall she saves, newest first. Tap one to put it back up. -->
+      <div class="wall-designs" id="wall-designs" hidden>
+        <h3 class="wall-designs-title">saved walls</h3>
+        <div class="wall-designs-list" id="wall-designs-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6: LITTLE BY LITTLE (daily goal journal) ============ -->
+  <!-- Every day she writes about her goal. Each entry is sealed into the jar as a paper star.
+       She can only read them all on her birthday (8 October). -->
+  <section id="goals" class="section" data-stars data-bg="#1B0E4D">
+    <div class="section-inner section-inner-wide">
+      <h2 class="section-title">Little by Little</h2>
+      <p class="section-desc" data-note="descriptions.goals"></p>
+
+      <!-- Every day except the birthday: write today's entry, watch the jar fill -->
+      <div class="goals-stage" id="goals-write-mode">
+        <form class="goal-card" id="goal-form">
+          <p class="goal-date" id="goal-date"></p>
+          <textarea id="goal-text" rows="5" maxlength="1200" aria-label="Today's entry"></textarea>
+          <div class="goal-actions">
+            <button type="submit" class="goal-seal" id="goal-seal">seal it</button>
+          </div>
+        </form>
+
+        <div class="goal-jar-wrap">
+          <svg class="goal-jar" id="goal-jar" viewBox="0 0 260 340" aria-hidden="true"></svg>
+          <p class="goal-count" id="goal-count"><span class="goal-count-num" id="goal-count-num">0</span> <span id="goal-count-label">days written</span></p>
+          <p class="goal-opens" id="goal-opens"></p>
+        </div>
+      </div>
+
+      <!-- Only on 8 October: the jar opens and every entry is shown -->
+      <div class="goals-reveal" id="goals-reveal-mode" hidden>
+        <p class="goals-reveal-intro" id="goals-reveal-intro" data-note="birthdayReveal"></p>
+        <div class="goals-entries" id="goals-entries"></div>
+      </div>
+
+      <div data-cat="goals" data-side="right"></div>
+    </div>
+  </section>
+
+  <!-- ============ DARKROOM VIEWER (opens from The Darkroom's film frames) ============ -->
+  <!-- She rubs the negative and the photo develops underneath. Built by js/sections/darkroom.js -->
+  <div class="darkroom" id="darkroom" hidden>
+    <div class="darkroom-backdrop" id="darkroom-backdrop"></div>
+    <div class="darkroom-frame" id="darkroom-frame" role="dialog" aria-modal="true" aria-label="Developing a photo">
+      <div class="darkroom-film">
+        <span class="darkroom-edge darkroom-edge-top">FILM 400</span>
+        <div class="darkroom-photo" id="darkroom-photo">
+          <canvas class="darkroom-positive" id="darkroom-positive"></canvas>
+          <canvas class="darkroom-negative" id="darkroom-negative" tabindex="0" aria-label="Rub to develop the photo. Or press Enter."></canvas>
+          <span class="darkroom-hand" id="darkroom-hand" aria-hidden="true"></span>
+        </div>
+        <span class="darkroom-edge" id="darkroom-number"></span>
+      </div>
+    </div>
+    <button type="button" class="darkroom-close" id="darkroom-close" aria-label="Close">&times;</button>
+  </div>
+  <!-- Animation library (GSAP + its scroll plugin). Free to use. -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <!-- Lenis: makes scrolling buttery-smooth -->
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <!-- Supabase: online storage + login -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Our scripts: order matters. Settings and content first, then helpers, then sections. -->
+  <script src="js/config.js"></script>
+  <script src="content/fortunes.js"></script>
+  <script src="content/songs.js"></script>
+  <script src="content/photos.js"></script>
+  <script src="content/notes.js"></script>
+  <script src="js/utils/time.js"></script>
+  <script src="js/utils/random.js"></script>
+  <script src="js/utils/store.js"></script>
+  <script src="js/components/gate.js"></script>
+  <script src="js/components/stars.js"></script>
+  <script src="js/components/cutout.js"></script>
+  <script src="js/components/cats.js"></script>
+  <script src="js/components/notes.js"></script>
+  <script src="js/sections/intro.js"></script>
+  <script src="js/sections/fortune.js"></script>
+  <script src="js/sections/film.js"></script>
+  <script src="js/sections/darkroom.js"></script>
+  <script src="js/sections/jukebox.js"></script>
+  <script src="js/sections/wall.js"></script>
+  <script src="js/sections/goals.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

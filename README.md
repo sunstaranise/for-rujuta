@@ -6,13 +6,14 @@ A single scrolling page with five interactive sections. Plain HTML, CSS and Java
 Run `python server.py` in this folder, then open http://localhost:5500
 
 ## Writing your personal notes
-Open http://localhost:5500/?edit, click any dashed box, type, and press **Save** (or Ctrl+S).
+Open http://localhost:5500/site.html?edit, click any dashed box, type, and press **Save** (or Ctrl+S).
 Your words are saved into `content/notes.js`.
 
 ## Where things live
 | Folder / file | What's in it |
 |---|---|
-| `index.html` | The page structure: all five sections in order |
+| `index.html` | The cover page (the vintage poster): the first thing she sees |
+| `site.html` | The main site: every section in order (the cover's "enter" button leads here) |
 | `js/config.js` | **Personal settings**: name, birthday, launch date |
 | `content/` | Fortunes, songs, and your personal notes (`notes.js`) |
 | `css/base.css` | Styles shared by every section |

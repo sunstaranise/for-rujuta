@@ -3,7 +3,7 @@
  * ---------------
  * One entry per film frame, in order (frame 1 first). 30 frames in total.
  *
- * Easiest way to add photos: open http://localhost:5500/?edit and use "add photos"
+ * Easiest way to add photos: open http://localhost:5500/site.html?edit and use "add photos"
  * (fills the empty frames in order), or open a frame and press "add a photo here".
  * The photos are saved in assets/photos/ and this list updates itself.
  *
