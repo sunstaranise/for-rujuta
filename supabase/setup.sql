@@ -4,7 +4,7 @@
 -- Safe to run more than once.
 --
 -- What it creates:
---   site_state    the shared things: the wall, which photos are developed, which songs she's opened,
+--   site_state    the shared things: the wall, her saved walls, which photos are developed, which songs she's opened,
 --                 your notes, and the list of Darkroom photos
 --   goal_entries  her daily "Little by Little" entries (only she can read hers)
 --   two private picture folders: "photos" (Darkroom) and "wall" (her posters)
@@ -42,13 +42,13 @@ create policy "logged-in people can read"
 drop policy if exists "add: wall and developed for everyone, the rest for the editor" on public.site_state;
 create policy "add: wall and developed for everyone, the rest for the editor"
   on public.site_state for insert to authenticated
-  with check (key in ('wall', 'developed', 'songs') or public.is_editor());
+  with check (key in ('wall', 'wallDesigns', 'developed', 'songs') or public.is_editor());
 
 drop policy if exists "change: wall and developed for everyone, the rest for the editor" on public.site_state;
 create policy "change: wall and developed for everyone, the rest for the editor"
   on public.site_state for update to authenticated
-  using (key in ('wall', 'developed', 'songs') or public.is_editor())
-  with check (key in ('wall', 'developed', 'songs') or public.is_editor());
+  using (key in ('wall', 'wallDesigns', 'developed', 'songs') or public.is_editor())
+  with check (key in ('wall', 'wallDesigns', 'developed', 'songs') or public.is_editor());
 
 -- ---------- 2. Her daily entries ----------
 create table if not exists public.goal_entries (

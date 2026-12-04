@@ -24,7 +24,7 @@ window.Store = (function () {
   const URL_LIFETIME = 60 * 60 * 24 * 7; // picture links last a week (a fresh set is made every visit)
 
   // the names used in this browser's storage in LOCAL mode
-  const LOCAL_KEYS = { wall: "rujuta-wall-v1", developed: "rujuta-developed-v1", songs: "rujuta-songs-v1", goals: "rujuta-goals-v1" };
+  const LOCAL_KEYS = { wall: "rujuta-wall-v1", wallDesigns: "rujuta-wall-designs-v1", developed: "rujuta-developed-v1", songs: "rujuta-songs-v1", goals: "rujuta-goals-v1" };
 
   let client = null;
   let user = null;
@@ -85,7 +85,8 @@ window.Store = (function () {
     entries.data.forEach((row) => (goals[row.day] = row.text));
 
     // links for every private picture the page will show
-    const wallPaths = (cache.wall || []).map((p) => p.path).filter(Boolean);
+    const designPosters = (cache.wallDesigns || []).flatMap((d) => d.posters || []);
+    const wallPaths = [...new Set([...(cache.wall || []), ...designPosters].map((p) => p.path).filter(Boolean))];
     const photoPaths = (cache.photos || []).filter(Boolean);
     await Promise.all([sign("wall", wallPaths), sign("photos", photoPaths)]);
 

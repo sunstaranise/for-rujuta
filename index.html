@@ -200,6 +200,7 @@
           + add a poster
           <input type="file" accept="image/*" id="wall-upload" hidden />
         </label>
+        <button type="button" class="wall-save" id="wall-save">save this wall</button>
         <span class="wall-tip">drag to move &middot; corner handles to turn and resize &middot; saves by itself</span>
       </div>
 
@@ -207,6 +208,12 @@
         <div class="wall-board" id="wall-board">
           <!-- Posters are placed here by js/sections/wall.js -->
         </div>
+      </div>
+
+      <!-- Every wall she saves, newest first. Tap one to put it back up. -->
+      <div class="wall-designs" id="wall-designs" hidden>
+        <h3 class="wall-designs-title">saved walls</h3>
+        <div class="wall-designs-list" id="wall-designs-list"></div>
       </div>
     </div>
   </section>

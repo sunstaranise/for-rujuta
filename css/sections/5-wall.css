@@ -197,3 +197,135 @@
 .handle-rotate { top: -15px; right: -15px; cursor: alias; }
 .handle-resize { bottom: -15px; right: -15px; cursor: nwse-resize; }
 .handle-delete { top: -15px; left: -15px; cursor: pointer; background: #ba315a; }
+
+/* ---------- "save this wall" ---------- */
+.wall-save {
+  padding: 0.7rem 1.5rem;
+  border: 2px solid #fdf3e0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fdf3e0;
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 900;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.3s var(--smooth), color 0.3s var(--smooth);
+}
+
+.wall-save:hover,
+.wall-save:focus-visible {
+  background: #fdf3e0;
+  color: #0f3d80;
+}
+
+.wall-save.is-saved {
+  border-color: #c28311;
+  background: #c28311;
+  color: #fdf3e0;
+}
+
+/* ---------- Her saved walls ---------- */
+.wall-designs {
+  width: 100%;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.wall-designs[hidden] {
+  display: none;
+}
+
+.wall-designs-title {
+  margin: 0 0 1rem;
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  color: #fdf3e0;
+  text-shadow: 3px 3px 0 #0f3d80;
+}
+
+.wall-designs-list {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 0.5rem 0.5rem 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #98abb9 transparent;
+}
+
+.wall-design {
+  position: relative;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.wall-design-open {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: translate 0.3s var(--smooth);
+}
+
+.wall-design-open:hover,
+.wall-design-open:focus-visible {
+  translate: 0 -4px;
+}
+
+/* the little copy of the wall: same posters, drawn small */
+.wall-mini {
+  width: 240px;
+  min-width: 0;
+  min-height: 0;
+  max-height: 300px;
+  overflow: hidden;
+  pointer-events: none;
+  background-size: 9px 9px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4), inset 0 0 0 4px #fdf3e0;
+}
+
+.wall-mini .poster {
+  box-shadow: 0 3px 6px rgba(19, 56, 85, 0.35);
+}
+
+.wall-mini .poster::before {
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+}
+
+.wall-design-label {
+  margin: 0.6rem 0 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: 1rem;
+  color: #98abb9;
+}
+
+.wall-design-label strong {
+  color: #fdf3e0;
+  font-weight: 900;
+}
+
+.wall-design-delete {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fdf3e0;
+  border-radius: 50%;
+  background: #ba315a;
+  color: #fdf3e0;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.wall-design-delete:hover {
+  opacity: 1;
+}
