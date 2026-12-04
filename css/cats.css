@@ -8,7 +8,8 @@
   --note-ink: #2a1f1c;
   position: relative;
   z-index: 3;
-  width: min(78vw, 270px);
+  /* --note-w is set from how long the note is (js/components/notes.js) */
+  width: min(calc(100vw - 2.5rem), var(--note-w, 270px));
   margin-top: 140px; /* room for the cat above the card */
 }
 

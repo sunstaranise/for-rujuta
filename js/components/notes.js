@@ -23,9 +23,21 @@ window.Notes = (function () {
     o[keys[keys.length - 1]] = value;
   }
 
+  // A cat's note card gets wider the more is written on it, so a long note
+  // becomes a wide card instead of a tall, narrow strip running off the screen.
+  // (Short notes keep the small card. The screen's width still caps it.)
+  function fitCard(el) {
+    const card = el.closest(".cat-note");
+    if (!card) return;
+    const chars = el.textContent.length;
+    const width = Math.round(Math.min(560, Math.max(270, Math.sqrt(chars * 600))));
+    card.style.setProperty("--note-w", width + "px");
+  }
+
   function fill() {
     document.querySelectorAll("[data-note]").forEach((el) => {
       el.textContent = get(el.dataset.note);
+      fitCard(el);
     });
   }
 
@@ -53,6 +65,7 @@ window.Notes = (function () {
     });
     el.addEventListener("input", () => {
       set(el.dataset.note, el.innerText.replace(/\n+$/, ""));
+      fitCard(el);
       markDirty();
     });
     // pasted text comes in as plain text only
