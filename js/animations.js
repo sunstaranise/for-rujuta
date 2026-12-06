@@ -139,21 +139,12 @@ window.Animations = (function () {
   }
 
   /*
-   * SECTION 3: the five strips unravel across the screen as you scroll,
-   * alternating from the left and from the right, and drift sideways with the scroll.
+   * SECTION 3: the strips are all there from the start (no unravelling);
+   * they just drift a little sideways with the scroll, alternating directions.
    */
   function film() {
     gsap.utils.toArray(".film-strip").forEach((strip, i) => {
       const fromLeft = i % 2 === 0;
-      gsap.fromTo(
-        strip,
-        { clipPath: fromLeft ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)" },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          ease: "none",
-          scrollTrigger: { trigger: strip, start: "top 95%", end: "top 45%", scrub: true },
-        }
-      );
       gsap.fromTo(
         strip,
         { x: fromLeft ? -60 : 60 },

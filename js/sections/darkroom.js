@@ -399,7 +399,7 @@ window.Darkroom = (function () {
     const blob = await shrink(file);
     if (Store.enabled && Store.isEditor) {
       // online (your editor password typed): scrambled with the password, into the online folder (shows on the site straight away)
-      const list = (Store.get("photos") || Array(30).fill("")).slice();
+      const list = (Store.get("photos") || Array(window.PHOTOS.length).fill("")).slice();
       const old = list[number - 1];
       try {
         list[number - 1] = await Store.putPicture(`photos/frame-${String(number).padStart(2, "0")}-${Date.now()}.bin`, blob);
@@ -444,7 +444,7 @@ window.Darkroom = (function () {
       }
     }
     const extra = files.length - list.length;
-    report((list.length === 1 ? `added 1 photo (frame ${empty[0]})` : `added ${list.length} photos (frames ${empty[0]}-${empty[list.length - 1]})`) + (extra > 0 ? `. ${extra} didn't fit: all 30 frames are full.` : ""));
+    report((list.length === 1 ? `added 1 photo (frame ${empty[0]})` : `added ${list.length} photos (frames ${empty[0]}-${empty[list.length - 1]})`) + (extra > 0 ? `. ${extra} didn't fit: all ${window.PHOTOS.length} frames are full.` : ""));
   }
 
   function wireEditing() {

@@ -1,17 +1,30 @@
 /*
  * SECTION 3: FILM ROLL
- * Five negative strips, one below another, each flowing sideways in a slow loop
- * (alternating directions). 30 frames in total: 6 per strip.
- * As the section scrolls into view, the strips unravel across the screen (js/animations.js).
+ * Negative strips, one below another, each flowing sideways in a slow loop
+ * (alternating directions). One frame per photo in content/photos.js, 5 to a strip
+ * (the photos are shared out evenly, so no strip is left with an empty frame).
  *
  * Tap a frame -> it opens in the darkroom viewer, where she rubs it to develop the photo
  * (js/sections/darkroom.js). Photos are listed in content/photos.js.
  */
 window.FilmSection = (function () {
-  const STRIPS = 5;
-  const FRAMES_PER_STRIP = 6;
+  const PER_STRIP = 5;
   const TILTS = [-1.2, 0.8, -0.4, 1, -0.8];
   const DURATIONS = [70, 85, 64, 92, 76]; // seconds per loop: slightly different speeds
+
+  // How many frames: one per photo (up to the last one added). Before any photos, 30 stand-ins.
+  function frameCount() {
+    const photos = window.PHOTOS || [];
+    let last = 0;
+    photos.forEach((p, i) => { if (p) last = i + 1; });
+    return last || 30;
+  }
+
+  // Share the frames out over the strips as evenly as possible (e.g. 38 -> 5,5,5,5,5,5,4,4)
+  function stripSizes(total) {
+    const strips = Math.ceil(total / PER_STRIP);
+    return Array.from({ length: strips }, (_, s) => Math.floor(total / strips) + (s < total % strips ? 1 : 0));
+  }
 
   function makeFrame(number, rand) {
     const frame = document.createElement("button");
@@ -36,22 +49,22 @@ window.FilmSection = (function () {
     const rand = RandomUtils.seeded(4242);
     let number = 1;
 
-    for (let s = 0; s < STRIPS; s++) {
+    stripSizes(frameCount()).forEach((size, s) => {
       const strip = document.createElement("div");
       strip.className = "film-strip";
-      strip.style.setProperty("--tilt", TILTS[s] + "deg");
+      strip.style.setProperty("--tilt", TILTS[s % TILTS.length] + "deg");
 
       const track = document.createElement("div");
       track.className = "film-track";
-      track.style.setProperty("--duration", DURATIONS[s] + "s");
+      track.style.setProperty("--duration", DURATIONS[s % DURATIONS.length] + "s");
       track.style.setProperty("--direction", s % 2 === 0 ? "normal" : "reverse");
 
       const frames = [];
-      for (let f = 0; f < FRAMES_PER_STRIP; f++) frames.push(makeFrame(number++, rand));
+      for (let f = 0; f < size; f++) frames.push(makeFrame(number++, rand));
 
       // The strip has to be wider than the screen to loop seamlessly,
       // so the set of frames is repeated until it is, then doubled.
-      const sets = Math.max(1, Math.ceil(2600 / (FRAMES_PER_STRIP * 230)));
+      const sets = Math.max(1, Math.ceil(2600 / (size * 230)));
       const appendSet = (hidden) => {
         frames.forEach((fr) => {
           const copy = hidden ? fr.cloneNode(true) : fr;
@@ -67,7 +80,7 @@ window.FilmSection = (function () {
 
       strip.appendChild(track);
       roll.appendChild(strip);
-    }
+    });
   }
 
   return { init };

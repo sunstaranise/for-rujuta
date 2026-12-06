@@ -22,19 +22,19 @@ NOTES_FILE = os.path.join(ROOT, "content", "notes.js")
 MAX_BYTES = 200_000
 PHOTOS_DIR = os.path.join(ROOT, "assets", "photos")
 PHOTOS_FILE = os.path.join(ROOT, "content", "photos.js")
-FRAMES = 30
+FRAMES = 40
 MAX_PHOTO_BYTES = 15_000_000
 
 PHOTOS_HEADER = """/*
  * DARKROOM PHOTOS
  * ---------------
- * One entry per film frame, in order (frame 1 first). 30 frames in total.
+ * One entry per film frame, in order (frame 1 first). Room for 40 photos.
  *
  * Easiest way to add photos: open http://localhost:5500/site.html?edit and use "add photos"
  * (fills the empty frames in order), or open a frame and press "add a photo here".
  * The photos are locked with your password and saved in assets/photos/ as .bin files
  * (unreadable without the password), and this list updates itself.
- * Frames left empty ("") show a stand-in picture until you add the real one.
+ * The film strips show one frame per photo, 5 to a strip.
  */
 """
 
@@ -42,12 +42,12 @@ PHOTOS_HEADER = """/*
 def write_photos_list():
     """Rebuild content/photos.js from the photos saved in assets/photos/."""
     lines = []
-    for start in range(1, FRAMES + 1, 6):
+    for start in range(1, FRAMES + 1, 5):
         row = []
-        for n in range(start, start + 6):
+        for n in range(start, start + 5):
             name = f"{n:02d}.bin"
             row.append(f'"assets/photos/{name}"' if os.path.exists(os.path.join(PHOTOS_DIR, name)) else '""')
-        lines.append("  " + ", ".join(row) + f",   // frames {start}-{start + 5}")
+        lines.append("  " + ", ".join(row) + f",   // frames {start}-{start + 4}")
     with open(PHOTOS_FILE, "w", encoding="utf-8", newline="\n") as f:
         f.write(PHOTOS_HEADER + "window.PHOTOS = [\n" + "\n".join(lines) + "\n];\n")
 
@@ -136,7 +136,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             frame = int(query.get("frame", ["0"])[0])
             if not 1 <= frame <= FRAMES:
-                raise ValueError("frame must be 1-30")
+                raise ValueError(f"frame must be 1-{FRAMES}")
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= MAX_PHOTO_BYTES:
                 raise ValueError("photo too large")

@@ -83,7 +83,7 @@ window.Store = (function () {
     // your notes and Darkroom photos saved online replace the ones in the site's files
     if (cache.notes) window.NOTES = cache.notes;
     if (Array.isArray(cache.photos)) {
-      window.PHOTOS = Array.from({ length: 30 }, (_, i) => (cache.photos[i] ? "vault:" + cache.photos[i] : (window.PHOTOS || [])[i] || ""));
+      window.PHOTOS = Array.from({ length: Math.max(40, (window.PHOTOS || []).length) }, (_, i) => (cache.photos[i] ? "vault:" + cache.photos[i] : (window.PHOTOS || [])[i] || ""));
     }
     return true;
   }
