@@ -10,18 +10,13 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 window.scrollTo(0, 0);
 
 (async function start() {
-  // Online storage is set up but its library didn't load (no internet?): stop safely
-  if (Store.configured && !Store.enabled) {
-    Gate.fail();
-    return;
-  }
   try {
-    await Store.init();
-    if (Store.needsLogin()) await Gate.show();
-    await Store.preload();
     // The password: unlocks your notes and the Darkroom photos on this device
     // (asked once per device; she usually types it on the cover)
     await Lock.ready({ editing: new URLSearchParams(location.search).has("edit") });
+    // Then the online storage (signs in by itself with the password):
+    // her wall, jar and songs, and your notes and photos, shared between you
+    await Store.connect();
   } catch (e) {
     console.error(e);
     Gate.fail();

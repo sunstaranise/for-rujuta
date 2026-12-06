@@ -189,15 +189,48 @@ window.Lock = (function () {
     return new Blob([iv, data], { type: "application/octet-stream" });
   }
 
-  // The picture to show for a photo path: scrambled photos (.bin) are unscrambled here
+  // ---------- anything else (the online copies of her wall, jar, songs...) ----------
+  async function sealText(text) {
+    if (!key) throw new Error("not unlocked");
+    const { iv, data } = await scramble(enc.encode(text));
+    const all = new Uint8Array(12 + data.length);
+    all.set(iv);
+    all.set(data, 12);
+    return b64(all);
+  }
+
+  async function openText(sealed) {
+    const all = unb64(sealed);
+    return dec.decode(await unscramble(all.subarray(0, 12), all.subarray(12)));
+  }
+
+  // A secret made from the unlocked key (used to sign in to the online storage
+  // automatically, so the one password does everything)
+  async function secret(purpose) {
+    if (!key) throw new Error("not unlocked");
+    const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+    const mixed = new Uint8Array([...raw, ...enc.encode("|" + purpose)]);
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", mixed));
+    return [...hash].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  // The picture to show for a photo path: scrambled photos are unscrambled here.
+  //   "assets/photos/01.bin"  a photo in the site's own files
+  //   "vault:photos/..."      a photo in the online storage
   function photo(src) {
-    if (!/\.bin(\?|$)/.test(src)) return Promise.resolve(src);
+    const online = src.startsWith("vault:");
+    if (!online && !/\.bin(\?|$)/.test(src)) return Promise.resolve(src);
     if (!photos.has(src)) {
       const job = (async () => {
         if (!key) throw new Error("not unlocked");
-        const res = await fetch(src);
-        if (!res.ok) throw new Error("photo missing");
-        const bytes = new Uint8Array(await res.arrayBuffer());
+        let bytes;
+        if (online) {
+          bytes = await Store.downloadBytes(src.slice(6));
+        } else {
+          const res = await fetch(src);
+          if (!res.ok) throw new Error("photo missing");
+          bytes = new Uint8Array(await res.arrayBuffer());
+        }
         const plain = await unscramble(bytes.subarray(0, 12), bytes.subarray(12));
         return URL.createObjectURL(new Blob([plain], { type: "image/jpeg" }));
       })();
@@ -212,6 +245,9 @@ window.Lock = (function () {
     lockNotes,
     lockPhoto,
     photo,
+    sealText,
+    openText,
+    secret,
     get unlocked() {
       return !!key;
     },

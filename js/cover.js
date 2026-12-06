@@ -19,8 +19,9 @@
   // The password: until it's typed on this device, the password box sits where
   // the enter ticket is. Once it's right, your note appears and so does "enter".
   enter.hidden = true;
-  Lock.ready({ mount: door, editing }).then(() => {
+  Lock.ready({ mount: door, editing }).then(async () => {
     const wasAsked = !!door.dataset.asked;
+    await Store.connect(); // your note as saved online (edit mode on the live site)
     Notes.init();
     enter.hidden = false;
     if (wasAsked && window.gsap && !reduced) {

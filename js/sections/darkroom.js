@@ -366,18 +366,17 @@ window.Darkroom = (function () {
   async function uploadPhoto(number, file) {
     const blob = await shrink(file);
     if (Store.enabled) {
-      // online: into the private "photos" folder (only you, the editor, may add them)
-      if (!Store.isEditor()) throw new Error("Only the editor account can add photos.");
-      const list = Store.get("photos") || Array(30).fill("");
+      // online: scrambled with the password, into the online folder (shows on the site straight away)
+      const list = (Store.get("photos") || Array(30).fill("")).slice();
       const old = list[number - 1];
       try {
-        list[number - 1] = await Store.upload("photos", `frame-${String(number).padStart(2, "0")}-${Date.now()}.jpg`, blob);
+        list[number - 1] = await Store.putPicture(`photos/frame-${String(number).padStart(2, "0")}-${Date.now()}.bin`, blob);
       } catch (e) {
         throw new Error("Couldn't save the photo. Check the internet and try again.");
       }
       if (!(await Store.set("photos", list))) throw new Error("Couldn't save the photo list.");
-      Store.remove("photos", old);
-      window.PHOTOS[number - 1] = Store.url("photos", list[number - 1]);
+      if (old) Store.removePicture(old);
+      window.PHOTOS[number - 1] = "vault:" + list[number - 1];
     } else {
       // building on your laptop: the photo is scrambled with the password right here,
       // then server.py saves the scrambled file into assets/photos/

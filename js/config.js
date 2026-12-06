@@ -24,12 +24,12 @@ window.SITE_CONFIG = {
   fortuneSeed: 8102026,
   songSeed: 1082026,
 
-  // ONLINE STORAGE (Supabase). Paste the two values from Supabase >
-  // Project Settings > API here. Leave them empty to keep everything on this device.
-  // The anon key is meant to be public: the database's own rules (supabase/setup.sql)
-  // decide who can see and change what.
+  // ONLINE STORAGE (Supabase): her wall, jar and songs, and your notes and photos,
+  // shared between you and saved safely. Everything is scrambled with the password
+  // before it goes there. This key is meant to be public (never put the secret key here):
+  // the database's own rules (supabase/setup.sql) decide who can get in.
   supabase: {
-    url: "",
-    anonKey: "",
+    url: "https://xrkkazqzidwpdtyvezaj.supabase.co",
+    anonKey: "sb_publishable_LHqEvqYSFS-rd_x6tAoJxg_MbSCGtAO",
   },
 };

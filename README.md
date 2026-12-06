@@ -15,6 +15,13 @@ Your notes and the Darkroom photos are scrambled with a password only you and Ru
 `assets/photos/*.bin` are unreadable without the password. You choose it the first time you
 open edit mode; she types it once per device, on the cover. The password is never sent anywhere.
 
+## Online saving (Supabase)
+Her wall, saved walls, pictures, jar entries and songs, and your notes and Darkroom photos,
+are saved online, scrambled with the password first (`js/utils/store.js`). You see her changes,
+she sees yours, and nothing is lost if she clears her browser. The database only answers to a
+secret made from the password (`supabase/setup.sql`). Edit mode works on the live site too:
+`https://sunstaranise.github.io/for-rujuta/site.html?edit`, and Save puts it on the site straight away.
+
 ## Where things live
 | Folder / file | What's in it |
 |---|---|

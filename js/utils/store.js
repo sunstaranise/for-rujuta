@@ -1,38 +1,45 @@
 /*
  * STORE: where everything that changes gets saved
  * -----------------------------------------------
- * Two modes, picked automatically:
+ * ONLINE (once SITE_CONFIG.supabase has a url and key, and the password is typed):
+ *   Her wall, saved walls, pictures, jar entries and songs, and your notes and
+ *   Darkroom photos, are saved online (Supabase). So:
+ *     - you see her changes, and she sees yours
+ *     - nothing is lost if she clears her browser or changes phones
+ *   Everything is scrambled with the password BEFORE it leaves the device
+ *   (js/utils/lock.js), so Supabase only ever holds data it can't read.
+ *   Getting in is automatic: the database only answers to a long secret made
+ *   from the password (no accounts or emails).
  *
- *   ONLINE (once SITE_CONFIG.supabase has a url and key):
- *     everything is saved in Supabase, so her phone and laptop share one wall,
- *     one jar and one set of developed photos. A login is needed to see the site.
- *     Pictures live in private folders: only logged-in people can see them.
+ * LOCAL (no url/key, or no internet):
+ *   everything is saved in this browser only (localStorage).
  *
- *   LOCAL (no url/key yet, i.e. while we build):
- *     everything is saved in this browser only (localStorage), like before.
+ * A copy is also kept in this browser, so the page always has something to show.
+ * The rest of the site just calls Store.get / Store.set / Store.saveGoal etc.
  *
- * The rest of the site doesn't need to know which mode it's in: it just
- * calls Store.get / Store.set / Store.saveGoal and so on.
- *
- * At start-up, everything is loaded once (preload), so reading is instant;
- * saving goes online in the background.
+ * Online storage layout (see supabase/setup.sql):
+ *   vault        one row per thing (wall, wallDesigns, songs, goals, notes, photos), scrambled
+ *   vault_files  pictures, each scrambled: wall/... (her posters), photos/... (Darkroom)
  */
 window.Store = (function () {
   const cfg = (window.SITE_CONFIG && window.SITE_CONFIG.supabase) || {};
   const configured = Boolean(cfg.url && cfg.anonKey);
-  const enabled = configured && Boolean(window.supabase);
-  const URL_LIFETIME = 60 * 60 * 24 * 7; // picture links last a week (a fresh set is made every visit)
 
-  // the names used in this browser's storage in LOCAL mode
+  // the names used in this browser's storage
   const LOCAL_KEYS = { wall: "rujuta-wall-v1", wallDesigns: "rujuta-wall-designs-v1", developed: "rujuta-developed-v1", songs: "rujuta-songs-v1", goals: "rujuta-goals-v1" };
+  // things that are copied up from this browser the first time it goes online (if nothing is online yet)
+  const CARRY_UP = ["songs", "goals"];
+
+  // Your laptop's building copy (localhost) and edit mode never carry their own
+  // practice wall/songs up as hers
+  const mayCarryUp = !["localhost", "127.0.0.1"].includes(location.hostname) && !new URLSearchParams(location.search).has("edit");
 
   let client = null;
-  let user = null;
+  let secret = ""; // made from the password (Lock.secret), shown with every request
+  let enabled = false; // true once connected online
   const cache = {};
-  let goals = {};
-  const urls = {}; // "bucket/path" -> a link to the private picture
 
-  // ---------- local helpers ----------
+  // ---------- this browser's copy ----------
   function localGet(key) {
     try {
       return JSON.parse(localStorage.getItem(LOCAL_KEYS[key] || "rujuta-" + key));
@@ -50,130 +57,144 @@ window.Store = (function () {
     }
   }
 
-  // ---------- logging in ----------
-  async function init() {
-    if (!enabled) return;
-    client = window.supabase.createClient(cfg.url, cfg.anonKey);
-    const { data } = await client.auth.getSession();
-    user = (data.session && data.session.user) || null;
-  }
-
-  const needsLogin = () => enabled && !user;
-  const isEditor = () => Boolean(user && user.app_metadata && user.app_metadata.role === "editor");
-
-  async function signIn(email, password) {
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    user = data.user;
-  }
-
-  async function signOut() {
-    if (client) await client.auth.signOut();
-    location.reload();
-  }
-
-  // ---------- loading everything once ----------
-  async function preload() {
-    if (!enabled) return;
-    const state = await client.from("site_state").select("key, value");
-    if (state.error) throw state.error;
-    state.data.forEach((row) => (cache[row.key] = row.value));
-
-    const entries = await client.from("goal_entries").select("day, text");
-    if (entries.error) throw entries.error;
-    goals = {};
-    entries.data.forEach((row) => (goals[row.day] = row.text));
-
-    // links for every private picture the page will show
-    const designPosters = (cache.wallDesigns || []).flatMap((d) => d.posters || []);
-    const wallPaths = [...new Set([...(cache.wall || []), ...designPosters].map((p) => p.path).filter(Boolean))];
-    const photoPaths = (cache.photos || []).filter(Boolean);
-    await Promise.all([sign("wall", wallPaths), sign("photos", photoPaths)]);
-
-    // the online notes and photo list replace the ones in the files
+  // ---------- going online ----------
+  // Needs the password to have been typed (Lock.ready) first.
+  async function connect() {
+    if (!configured || !window.supabase || !Lock.unlocked) return false;
+    try {
+      client = window.supabase.createClient(cfg.url, cfg.anonKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      secret = await Lock.secret("online-storage");
+      // give up after 12 seconds (very slow internet): the site still opens, saving on this device
+      await Promise.race([
+        load(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), 12000)),
+      ]);
+      enabled = true;
+      await carryUp();
+    } catch (e) {
+      console.error("Online storage unavailable, saving on this device for now:", e);
+      enabled = false;
+      return false;
+    }
+    // your notes and Darkroom photos saved online replace the ones in the site's files
     if (cache.notes) window.NOTES = cache.notes;
-    if (cache.photos) window.PHOTOS = Array.from({ length: 30 }, (_, i) => url("photos", cache.photos[i]));
+    if (Array.isArray(cache.photos)) {
+      window.PHOTOS = Array.from({ length: 30 }, (_, i) => (cache.photos[i] ? "vault:" + cache.photos[i] : (window.PHOTOS || [])[i] || ""));
+    }
+    return true;
   }
 
-  async function sign(bucket, paths) {
-    if (!paths.length) return;
-    const { data, error } = await client.storage.from(bucket).createSignedUrls(paths, URL_LIFETIME);
+  // Every request shows a long secret made from the password; the database only
+  // answers to that one secret (see supabase/setup.sql). No accounts, no emails.
+  async function call(fn, args = {}) {
+    const { data, error } = await client.rpc(fn, { secret, ...args });
     if (error) throw error;
-    data.forEach((d) => {
-      if (d.signedUrl) urls[`${bucket}/${d.path}`] = d.signedUrl;
-    });
+    return data;
   }
 
-  function url(bucket, path) {
-    return path ? urls[`${bucket}/${path}`] || "" : "";
+  function b64(bytes) {
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
   }
 
-  // ---------- reading & saving shared things (wall, developed, notes, photos) ----------
+  async function load() {
+    const data = await call("vault_load");
+    for (const row of data) {
+      try {
+        cache[row.key] = JSON.parse(await Lock.openText(row.value));
+        localSet(row.key, cache[row.key]);
+      } catch (e) {
+        console.error("Couldn't unlock", row.key, e);
+      }
+    }
+  }
+
+  // The first time a device goes online, what it saved before (her songs, her
+  // jar) goes up too, unless there's already something online
+  async function carryUp() {
+    if (!mayCarryUp) return;
+    for (const key of CARRY_UP) {
+      if (key in cache) continue;
+      const local = localGet(key);
+      if (local && (Array.isArray(local) ? local.length : Object.keys(local).length)) await set(key, local);
+    }
+  }
+
+  // ---------- reading & saving ----------
   function get(key) {
-    return enabled ? (key in cache ? cache[key] : null) : localGet(key);
+    if (enabled) return key in cache ? cache[key] : null;
+    return localGet(key);
   }
+
+  const has = (key) => (enabled ? key in cache : localGet(key) !== null);
 
   async function set(key, value) {
-    if (!enabled) return localSet(key, value);
+    localSet(key, value);
+    if (!enabled) return true;
     cache[key] = value;
-    const { error } = await client.from("site_state").upsert({ key, value, updated_at: new Date().toISOString() });
-    if (error) {
-      console.error("Couldn't save", key, error);
+    try {
+      const sealed = await Lock.sealText(JSON.stringify(value));
+      await call("vault_save", { item: key, sealed });
+      return true;
+    } catch (e) {
+      console.error("Couldn't save", key, e);
       return false;
     }
-    return true;
   }
 
-  // ---------- her daily entries ----------
+  // ---------- her daily entries (all kept together, as "goals") ----------
   function getGoals() {
-    return enabled ? { ...goals } : localGet("goals") || {};
+    return { ...(get("goals") || {}) };
   }
 
-  async function saveGoal(day, text) {
-    if (!enabled) {
-      const all = localGet("goals") || {};
-      all[day] = text;
-      return localSet("goals", all);
-    }
-    const { error } = await client
-      .from("goal_entries")
-      .upsert({ user_id: user.id, day, text, updated_at: new Date().toISOString() });
-    if (error) {
-      console.error("Couldn't save the entry", error);
-      return false;
-    }
-    goals[day] = text;
-    return true;
+  function saveGoal(day, text) {
+    const all = getGoals();
+    all[day] = text;
+    return set("goals", all);
   }
 
-  // ---------- pictures ----------
-  // Saves a picture in a private folder and returns its path; url(bucket, path) then shows it
-  async function upload(bucket, path, blob) {
-    const { error } = await client.storage.from(bucket).upload(path, blob, { contentType: "image/jpeg" });
-    if (error) throw error;
-    await sign(bucket, [path]);
+  // ---------- pictures (each scrambled, kept in the online "vault_files") ----------
+  async function putPicture(path, blob) {
+    const locked = new Uint8Array(await (await Lock.lockPhoto(blob)).arrayBuffer());
+    await call("vault_file_put", { file_path: path, sealed: b64(locked) });
     return path;
   }
 
-  async function remove(bucket, path) {
-    if (enabled && path) await client.storage.from(bucket).remove([path]);
+  // A link the page can show (unscrambled on this device)
+  function picture(path) {
+    return Lock.photo("vault:" + path);
+  }
+
+  async function downloadBytes(path) {
+    if (!client) throw new Error("offline");
+    const data = await call("vault_file_get", { file_path: path });
+    if (!data) throw new Error("picture missing");
+    return Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  }
+
+  async function removePicture(path) {
+    if (enabled && path) await call("vault_file_remove", { file_path: path }).catch(() => {});
   }
 
   return {
-    enabled,
     configured,
-    init,
-    needsLogin,
-    isEditor,
-    signIn,
-    signOut,
-    preload,
+    mayCarryUp,
+    get enabled() {
+      return enabled;
+    },
+    connect,
     get,
+    has,
     set,
+    localGet,
     getGoals,
     saveGoal,
-    upload,
-    remove,
-    url,
+    putPicture,
+    picture,
+    downloadBytes,
+    removePicture,
   };
 })();

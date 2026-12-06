@@ -19,9 +19,9 @@
  *
  * Saving: through js/utils/store.js ("wall" = the current wall, "wallDesigns" = her
  * saved walls). Pictures are stored once and every wall that uses them points to them:
- *   - online: in the private "wall" folder (p.path)
- *   - before the online setup: in this browser's picture storage, IndexedDB (p.pic),
- *     which has far more room than normal browser storage.
+ *   - online: scrambled with the password, in the online folder (p.path)
+ *   - offline / before the online setup: in this browser's picture storage,
+ *     IndexedDB (p.pic), which has far more room than normal browser storage.
  *
  * Positions are stored relative to the wall's width, so the arrangement
  * keeps its shape on any screen size.
@@ -95,7 +95,7 @@ window.WallSection = (function () {
   async function withPictures(list) {
     return Promise.all(
       list.map(async (p) => {
-        if (p.path) return { ...p, src: Store.url("wall", p.path) };
+        if (p.path) return { ...p, src: await Store.picture(p.path).catch(() => "") };
         if (p.pic) return { ...p, src: await Pics.url(p.pic) };
         return { ...p };
       })
@@ -125,6 +125,51 @@ window.WallSection = (function () {
         }
       })
     );
+  }
+
+  // The first time her device goes online: the wall and saved walls she made on it
+  // move online, pictures and all (only if nothing is online yet)
+  async function carryUp() {
+    if (!Store.enabled || !Store.mayCarryUp) return;
+    const moved = {}; // picture name on this device -> its online path (shared by every wall that uses it)
+    async function moveList(list) {
+      const out = [];
+      for (const p of list) {
+        let blob = null;
+        let name = p.pic;
+        try {
+          if (p.pic) blob = await (await fetch(await Pics.url(p.pic))).blob();
+          else if (p.src && p.src.startsWith("data:")) {
+            blob = await (await fetch(p.src)).blob();
+            name = `old-${p.id}.jpg`;
+          }
+        } catch (e) {
+          blob = null;
+        }
+        if (!blob) {
+          out.push(p);
+          continue;
+        }
+        if (!moved[name]) moved[name] = await Store.putPicture(`wall/${Date.now()}-${name}`, blob);
+        const { pic, src, ...rest } = p;
+        out.push({ ...rest, path: moved[name] });
+      }
+      return out;
+    }
+    try {
+      const localWall = Store.localGet("wall");
+      if (!Store.has("wall") && Array.isArray(localWall) && localWall.length) {
+        await Store.set("wall", await moveList(localWall));
+      }
+      const localDesigns = Store.localGet("wallDesigns");
+      if (!Store.has("wallDesigns") && Array.isArray(localDesigns) && localDesigns.length) {
+        const out = [];
+        for (const d of localDesigns) out.push({ ...d, posters: await moveList(d.posters || []) });
+        await Store.set("wallDesigns", out);
+      }
+    } catch (e) {
+      console.error("Couldn't move the wall online yet", e);
+    }
   }
 
   async function load() {
@@ -157,7 +202,7 @@ window.WallSection = (function () {
 
   function deletePicture(p) {
     if (pictureInUse(p)) return;
-    if (p.path) Store.remove("wall", p.path);
+    if (p.path) Store.removePicture(p.path);
     if (p.pic) Pics.remove(p.pic).catch(() => {});
   }
 
@@ -349,9 +394,9 @@ window.WallSection = (function () {
     let path, pic, src;
     try {
       if (Store.enabled) {
-        // online: the picture goes into the private "wall" folder
-        path = await Store.upload("wall", name, blob);
-        src = Store.url("wall", path);
+        // online: the picture is scrambled with the password and goes into the online folder
+        path = await Store.putPicture(`wall/${name}`, blob);
+        src = await Store.picture(path);
       } else {
         // before the online setup: this browser's picture storage
         pic = name;
@@ -636,6 +681,7 @@ window.WallSection = (function () {
 
   async function init() {
     board = document.getElementById("wall-board");
+    await carryUp();
     designs = Store.get("wallDesigns") || [];
     posters = await load();
     maxZ = posters.reduce((m, p) => Math.max(m, p.z || 1), 1);

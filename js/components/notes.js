@@ -7,8 +7,10 @@
  * EDIT MODE (for you, not for Rujuta): open the site with ?edit at the end,
  *   http://localhost:5500/site.html?edit
  * Every note becomes a dashed box you can click and type into.
- * Press Save: your words are scrambled with the password (js/utils/lock.js) and
- * server.py writes the scrambled version into content/notes.js.
+ * Edit mode works on the live site too (https://.../site.html?edit).
+ * Press Save: your words are scrambled with the password (js/utils/lock.js) and saved
+ * online, so they're on the site straight away. On your laptop with server.py running,
+ * the scrambled copy in content/notes.js is updated as well.
  */
 window.Notes = (function () {
   let notes = {};
@@ -86,28 +88,28 @@ window.Notes = (function () {
 
   async function save() {
     status.textContent = "saving...";
-    try {
-      if (Store.enabled) {
-        // online: straight into Supabase (only the editor account may change notes)
-        if (!Store.isEditor()) throw new Error("only the editor account can change the notes");
-        if (!(await Store.set("notes", notes))) throw new Error("couldn't save. check the internet");
-        status.textContent = "saved";
-      } else {
-        // building on your laptop: your notes are scrambled with the password here,
-        // then server.py writes the scrambled version into content/notes.js
-        if (!Lock.unlocked) throw new Error("locked");
+    // online: straight onto the site (scrambled), so she sees it next time she opens it
+    const online = Store.enabled && (await Store.set("notes", notes));
+    // on your laptop (server.py running): the site's own copy, content/notes.js, too
+    let file = false;
+    if (Lock.unlocked && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+      try {
         const res = await fetch("/save-notes", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(await Lock.lockNotes(notes)),
         });
-        if (!res.ok) throw new Error(await res.text());
-        status.textContent = "saved and locked";
+        file = res.ok;
+      } catch (e) {
+        /* server.py isn't running */
       }
+    }
+    if (online || file) {
+      status.textContent = online ? "saved: it's on the site now" : "saved and locked (on this laptop)";
       dirty = false;
       bar.classList.remove("has-changes");
-    } catch (e) {
-      status.textContent = Store.enabled ? e.message : "couldn't save: the site needs to be running from server.py on your laptop";
+    } else {
+      status.textContent = Store.configured ? "couldn't save. check the internet and try again" : "couldn't save: the site needs to be running from server.py on your laptop";
     }
   }
 
@@ -121,8 +123,7 @@ window.Notes = (function () {
       </label>
       <label class="edit-photos">add photos<input type="file" accept="image/*" multiple hidden></label>
       <span class="edit-status">click any dashed box to write</span>
-      <button type="button" class="edit-save">Save</button>
-      ${Store.enabled ? '<button type="button" class="edit-logout">log out</button>' : ""}`;
+      <button type="button" class="edit-save">Save</button>`;
     document.body.appendChild(bar);
     status = bar.querySelector(".edit-status");
 
@@ -133,8 +134,6 @@ window.Notes = (function () {
       markDirty();
     });
     bar.querySelector(".edit-save").addEventListener("click", save);
-    const logout = bar.querySelector(".edit-logout");
-    if (logout) logout.addEventListener("click", () => Store.signOut());
 
     // photos for The Darkroom: pick several at once, they fill the empty frames in order
     bar.querySelector(".edit-photos input").addEventListener("change", (e) => {
