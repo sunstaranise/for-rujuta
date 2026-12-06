@@ -214,6 +214,56 @@ window.Lock = (function () {
     return [...hash].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
+  // ---------- your editor password (separate from hers) ----------
+  // Turned into a long secret that the database checks before your notes or
+  // Darkroom photos can be changed. Only your devices remember it.
+  const EDITOR = "rujuta-editor-v1";
+
+  async function editorSecret(password) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: enc.encode((salt || "") + "|editor"), iterations: ITERATIONS, hash: "SHA-256" },
+      base,
+      256
+    );
+    return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function rememberedEditor() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(EDITOR) || "null");
+      return saved && saved.salt === salt ? saved.secret : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function rememberEditor(secret) {
+    try {
+      if (secret) localStorage.setItem(EDITOR, JSON.stringify({ salt, secret }));
+      else localStorage.removeItem(EDITOR);
+    } catch (e) {
+      /* fine: asked again next time */
+    }
+  }
+
+  // Asks for your editor password (on the edit page). `check` asks the database.
+  // Resolves with the secret once it's right.
+  function askEditor(check, firstTime) {
+    const fields = firstTime ? ["choose your editor password", "type it again"] : ["editor password"];
+    let secret = null;
+    return askForm(null, fields, firstTime ? "set it" : "edit", async ([a, b]) => {
+      if (firstTime) {
+        if (a.length < MIN_LENGTH) return `make it at least ${MIN_LENGTH} characters`;
+        if (a !== b) return "those two don't match";
+      }
+      const s = await editorSecret(a);
+      if (!(await check(s))) return "that's not the editor password";
+      secret = s;
+      return "";
+    }).then(() => secret);
+  }
+
   // The picture to show for a photo path: scrambled photos are unscrambled here.
   //   "assets/photos/01.bin"  a photo in the site's own files
   //   "vault:photos/..."      a photo in the online storage
@@ -248,6 +298,9 @@ window.Lock = (function () {
     sealText,
     openText,
     secret,
+    askEditor,
+    rememberedEditor,
+    rememberEditor,
     get unlocked() {
       return !!key;
     },

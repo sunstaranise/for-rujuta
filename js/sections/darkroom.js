@@ -23,7 +23,6 @@ window.Darkroom = (function () {
   let lastFocus = null;
   let checkTimer = 0;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const editing = new URLSearchParams(location.search).has("edit"); // your edit mode (?edit)
 
   // ---------- the pictures ----------
   function photoFor(number) {
@@ -180,7 +179,7 @@ window.Darkroom = (function () {
     els.hand.hidden = done;
     setDeveloping(done ? 1 : 0);
 
-    if (editing) els.editText.textContent = photoFor(number) ? "replace this photo" : "add a photo here";
+    if (els.editText) els.editText.textContent = photoFor(number) ? "replace this photo" : "add a photo here";
   }
 
   // ---------- opening & closing ----------
@@ -365,8 +364,8 @@ window.Darkroom = (function () {
 
   async function uploadPhoto(number, file) {
     const blob = await shrink(file);
-    if (Store.enabled) {
-      // online: scrambled with the password, into the online folder (shows on the site straight away)
+    if (Store.enabled && Store.isEditor) {
+      // online (your editor password typed): scrambled with the password, into the online folder (shows on the site straight away)
       const list = (Store.get("photos") || Array(30).fill("")).slice();
       const old = list[number - 1];
       try {
@@ -460,8 +459,15 @@ window.Darkroom = (function () {
       if (e.key === "Escape") close();
     });
     wireRubbing();
-    if (editing) wireEditing();
   }
 
-  return { init, addPhotos };
+  // The "add a photo here" button in the viewer: only once your editor password is typed (edit page)
+  let editingOn = false;
+  function enableEditing() {
+    if (editingOn || !els.frame) return;
+    editingOn = true;
+    wireEditing();
+  }
+
+  return { init, addPhotos, enableEditing };
 })();

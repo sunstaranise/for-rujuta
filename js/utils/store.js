@@ -36,6 +36,8 @@ window.Store = (function () {
 
   let client = null;
   let secret = ""; // made from the password (Lock.secret), shown with every request
+  let editor = null; // your editor secret, only once you've typed the editor password (edit page)
+  const EDITOR_KEYS = ["notes", "photos"]; // only you can change these
   let enabled = false; // true once connected online
   const cache = {};
 
@@ -137,7 +139,7 @@ window.Store = (function () {
     cache[key] = value;
     try {
       const sealed = await Lock.sealText(JSON.stringify(value));
-      await call("vault_save", { item: key, sealed });
+      await call("vault_save", { item: key, sealed, editor: EDITOR_KEYS.includes(key) ? editor : null });
       return true;
     } catch (e) {
       console.error("Couldn't save", key, e);
@@ -159,7 +161,7 @@ window.Store = (function () {
   // ---------- pictures (each scrambled, kept in the online "vault_files") ----------
   async function putPicture(path, blob) {
     const locked = new Uint8Array(await (await Lock.lockPhoto(blob)).arrayBuffer());
-    await call("vault_file_put", { file_path: path, sealed: b64(locked) });
+    await call("vault_file_put", { file_path: path, sealed: b64(locked), editor: path.startsWith("photos/") ? editor : null });
     return path;
   }
 
@@ -176,7 +178,26 @@ window.Store = (function () {
   }
 
   async function removePicture(path) {
-    if (enabled && path) await call("vault_file_remove", { file_path: path }).catch(() => {});
+    if (enabled && path) await call("vault_file_remove", { file_path: path, editor: path.startsWith("photos/") ? editor : null }).catch(() => {});
+  }
+
+  // ---------- your editor password (the edit page only) ----------
+  // Resolves true once you've typed the right editor password (remembered on
+  // your devices). Rujuta's password alone can't get past this, and the database
+  // refuses changes to your notes and photos without it.
+  async function unlockEditor() {
+    if (!enabled) return false;
+    const saved = Lock.rememberedEditor();
+    if (saved && (await call("vault_editor_ok", { editor: saved }).catch(() => false))) {
+      editor = saved;
+      return true;
+    }
+    Lock.rememberEditor(null);
+    const firstTime = !(await call("vault_editor_set").catch(() => true));
+    const typed = await Lock.askEditor((s) => call("vault_editor_ok", { editor: s }).catch(() => false), firstTime);
+    editor = typed;
+    Lock.rememberEditor(typed);
+    return true;
   }
 
   return {
@@ -192,6 +213,10 @@ window.Store = (function () {
     localGet,
     getGoals,
     saveGoal,
+    unlockEditor,
+    get isEditor() {
+      return !!editor;
+    },
     putPicture,
     picture,
     downloadBytes,

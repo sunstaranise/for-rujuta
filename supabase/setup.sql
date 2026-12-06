@@ -17,6 +17,9 @@
 --   vault_owner  the fingerprint of the one secret allowed in
 --   vault        one row per thing: wall, wallDesigns, songs, goals, notes, photos
 --   vault_files  the pictures (her posters, Darkroom photos), each scrambled
+--
+-- Your notes and Darkroom photos also need your separate EDITOR password to be
+-- changed, so Rujuta can use the site but can't edit what you wrote.
 -- =====================================================================
 
 -- Clear away the first version of this setup (it was never used)
@@ -80,7 +83,60 @@ begin
 end
 $$;
 
+-- ---------- The editor password (yours only) ----------
+-- Your notes and the Darkroom photos can only be changed with a second secret,
+-- made from YOUR editor password. Rujuta's password lets her use the site
+-- (wall, jar, songs) but not change what you wrote. The first editor secret ever
+-- shown becomes the only one allowed.
+alter table public.vault_owner add column if not exists editor_hash text;
+
+create or replace function public.vault_editor_check(editor text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  fingerprint text := encode(extensions.digest(coalesce(editor, ''), 'sha256'), 'hex');
+begin
+  if editor is null or char_length(editor) < 40 then
+    return false;
+  end if;
+  update public.vault_owner set editor_hash = fingerprint where editor_hash is null;
+  return exists (select 1 from public.vault_owner where editor_hash = fingerprint);
+end
+$$;
+
+-- For the edit page: is this your editor password? (the first one ever becomes yours)
+create or replace function public.vault_editor_ok(secret text, editor text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.vault_check(secret) then raise exception 'not allowed'; end if;
+  return public.vault_editor_check(editor);
+end
+$$;
+
+-- For the edit page: has the editor password been chosen yet?
+create or replace function public.vault_editor_set(secret text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.vault_check(secret) then raise exception 'not allowed'; end if;
+  return exists (select 1 from public.vault_owner where editor_hash is not null);
+end
+$$;
+
 -- ---------- Reading and saving ----------
+drop function if exists public.vault_save(text, text, text);
+drop function if exists public.vault_file_put(text, text, text);
+drop function if exists public.vault_file_remove(text, text);
 create or replace function public.vault_load(secret text)
 returns table (key text, value text)
 language plpgsql
@@ -93,7 +149,7 @@ begin
 end
 $$;
 
-create or replace function public.vault_save(secret text, item text, sealed text)
+create or replace function public.vault_save(secret text, item text, sealed text, editor text default null)
 returns void
 language plpgsql
 security definer
@@ -101,12 +157,13 @@ set search_path = public
 as $$
 begin
   if not public.vault_check(secret) then raise exception 'not allowed'; end if;
+  if item in ('notes', 'photos') and not public.vault_editor_check(editor) then raise exception 'editor only'; end if;
   insert into public.vault (key, value, updated_at) values (item, sealed, now())
   on conflict (key) do update set value = excluded.value, updated_at = now();
 end
 $$;
 
-create or replace function public.vault_file_put(secret text, file_path text, sealed text)
+create or replace function public.vault_file_put(secret text, file_path text, sealed text, editor text default null)
 returns void
 language plpgsql
 security definer
@@ -114,6 +171,7 @@ set search_path = public
 as $$
 begin
   if not public.vault_check(secret) then raise exception 'not allowed'; end if;
+  if file_path like 'photos/%' and not public.vault_editor_check(editor) then raise exception 'editor only'; end if;
   insert into public.vault_files (path, data, updated_at) values (file_path, sealed, now())
   on conflict (path) do update set data = excluded.data, updated_at = now();
 end
@@ -131,7 +189,7 @@ begin
 end
 $$;
 
-create or replace function public.vault_file_remove(secret text, file_path text)
+create or replace function public.vault_file_remove(secret text, file_path text, editor text default null)
 returns void
 language plpgsql
 security definer
@@ -139,14 +197,18 @@ set search_path = public
 as $$
 begin
   if not public.vault_check(secret) then raise exception 'not allowed'; end if;
+  if file_path like 'photos/%' and not public.vault_editor_check(editor) then raise exception 'editor only'; end if;
   delete from public.vault_files where path = file_path;
 end
 $$;
 
 -- Only these functions can be used from the site
 revoke all on function public.vault_check(text) from public, anon, authenticated;
+revoke all on function public.vault_editor_check(text) from public, anon, authenticated;
 grant execute on function public.vault_load(text) to anon, authenticated;
-grant execute on function public.vault_save(text, text, text) to anon, authenticated;
-grant execute on function public.vault_file_put(text, text, text) to anon, authenticated;
+grant execute on function public.vault_editor_ok(text, text) to anon, authenticated;
+grant execute on function public.vault_editor_set(text) to anon, authenticated;
+grant execute on function public.vault_save(text, text, text, text) to anon, authenticated;
+grant execute on function public.vault_file_put(text, text, text, text) to anon, authenticated;
 grant execute on function public.vault_file_get(text, text) to anon, authenticated;
-grant execute on function public.vault_file_remove(text, text) to anon, authenticated;
+grant execute on function public.vault_file_remove(text, text, text) to anon, authenticated;

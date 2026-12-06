@@ -89,7 +89,7 @@ window.Notes = (function () {
   async function save() {
     status.textContent = "saving...";
     // online: straight onto the site (scrambled), so she sees it next time she opens it
-    const online = Store.enabled && (await Store.set("notes", notes));
+    const online = Store.enabled && Store.isEditor && (await Store.set("notes", notes));
     // on your laptop (server.py running): the site's own copy, content/notes.js, too
     let file = false;
     if (Lock.unlocked && ["localhost", "127.0.0.1"].includes(location.hostname)) {
@@ -154,16 +154,25 @@ window.Notes = (function () {
     });
   }
 
-  function init() {
+  async function init() {
     notes = JSON.parse(JSON.stringify(window.NOTES || {}));
     fill();
 
     if (!new URLSearchParams(location.search).has("edit")) return;
+    // Editing is yours only: online, your editor password is needed first (Rujuta's
+    // password isn't enough). On your laptop (localhost, server.py) it saves to the files.
+    const onLaptop = ["localhost", "127.0.0.1"].includes(location.hostname);
+    if (Store.enabled) {
+      if (!(await Store.unlockEditor())) return;
+    } else if (!onLaptop) {
+      return; // offline on the live site: no editing
+    }
     document.body.classList.add("is-editing");
     document.querySelectorAll("[data-note]").forEach((el) => {
       if (el.dataset.note !== "birthdayReveal") makeEditable(el);
     });
     buildBar();
+    if (window.Darkroom && Darkroom.enableEditing) Darkroom.enableEditing();
     // You just chose the password: lock the notes you'd already written straight away
     if (Lock.fresh) save();
   }

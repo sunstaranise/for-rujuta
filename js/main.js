@@ -27,7 +27,7 @@ window.scrollTo(0, 0);
   // side, say), everything else, smooth scrolling included, still works.
   const parts = [
     "Stars", "Cutout", "Cats", "IntroSection", "FortuneSection", "FilmSection", "Darkroom",
-    "JukeboxSection", "WallSection", "GoalsSection",
+    "JukeboxSection", "WallSection", "GoalsSection", "FinaleSection",
     "Notes", // personal notes (and edit mode with ?edit)
     "Animations", // smooth scrolling and scroll animations, last
   ];
