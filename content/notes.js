@@ -1,26 +1,13 @@
 /*
- * YOUR PERSONAL NOTES
- * Every bit of personal writing on the site lives here.
- * Easiest way to write them: open the site with ?edit at the end of the address
- * (http://localhost:5500/site.html?edit, or /?edit for the cover note), click any dashed box, type, and press Save.
- * Saving rewrites this file for you. You can also edit it here by hand.
+ * YOUR PERSONAL NOTES (locked)
+ * Your notes are scrambled with your password, so this file is unreadable on purpose.
+ * To change them: run the site on your laptop (python server.py), open
+ * http://localhost:5500/site.html?edit (or /?edit for the cover note),
+ * type the password, write, and press Save.
  */
-window.NOTES = {
-  "descriptions": {
-    "fortune": "a daily affirmation. you can open it at the beginning of each day, if you need a pick-me-up, feel lost, or just miss me; i've got one for all :3",
-    "film": "MY FAVOURITE PART! it's ofc not a rid-ruj thing unless it involves film. here are some of your fondest memories, your most beloved beings who love you so incredibly much. a little photo wall <3",
-    "jukebox": "I KNOW HOW MUCH YOU LOVE MY SONG RECS (AND I'M SO INCREDIBLY FLATTERED), SO GUESS WHAT? YOU'RE NEVER GONNA RUN OUT ;) CLICK ON SHUFFLE, GET A NEW SONG EVERYDAY, AND LISTEN TO IT! THEY WILL END UP ON THE SHELF, AND YOU CAN GO BACK TO THEM",
-    "wall": "now the funnest part! this can be your little archive, you can upload posters/pics/anything. your own digital scrapbook that you can mix-match-move around!",
-    "goals": "this your personal beliefs, goals, wishes etc corner. each day, you write one thing you look forward to doing/feeling/becoming. the jar will open on your bday next year, so you can see how far along you've come <3"
-  },
-  "cats": {
-    "intro": "HIII MANIMAU! this is a little gift i've put together for you. take your time to go through it, interact w it as much as you like. it's something i've made to make the distance between us seem a little less daunting. you come back to this everyday, a reminder that we're bonded for life. it's my promise to you; i'll always be in your heart, ready to pick you up as you do me. i love you so much!\n(click on the kitties :3)",
-    "fortune": "i hope you find these helpful :))\nwe all need extra time and love sometimes, and i'm your personal dealer",
-    "film": "SAY CHEESE FOR ME",
-    "jukebox": "bonding over music is one of my favourite things to do with you, and i cherish it so much <3",
-    "wall": "its like letterboxd but for all the media you consume :3 i recommend updating this at the end of each week, where you put all the media you consumed that week! just a small creative outlet :)",
-    "goals": "i suggest 2 entries: one about your future, and one for the present day- the smallest nicest thing that may have happened, so when you open it next year you'll see how colourful your life can truly be :)"
-  },
-  "shelf": "its like your own collection :)) lmk which ones you like the best! <3",
-  "birthdayReveal": ""
+window.LOCKED_NOTES = {
+  "v": 1,
+  "salt": "tOFLvA/dsEv+Oed9iafWIw==",
+  "iv": "wp1vdjuOJIDe6nrj",
+  "data": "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"
 };

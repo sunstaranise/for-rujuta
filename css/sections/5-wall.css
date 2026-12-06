@@ -329,3 +329,31 @@
 .wall-design-delete:hover {
   opacity: 1;
 }
+
+/* save a saved wall as a picture: the little arrow at the bottom corner */
+.wall-design-picture {
+  position: absolute;
+  right: -10px;
+  bottom: 1.6rem;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fdf3e0;
+  border-radius: 50%;
+  background: #0f3d80;
+  color: #fdf3e0;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wall-design-picture:hover,
+.wall-design-picture:focus-visible {
+  background: #c28311;
+}
+
+.wall-picture:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

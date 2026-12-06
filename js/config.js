@@ -16,9 +16,8 @@ window.SITE_CONFIG = {
 
   // The day Rujuta first sees the site. This is "day 1" for the daily
   // fortune and the daily song. Format: YYYY-MM-DD.
-  // PLACEHOLDER: change this to the real launch date.
-  // (Set 10 days in the past for now, so the record shelf has songs to show while we build.)
-  launchDate: "2026-11-24",
+  // Shared with her on 6 December 2026, so that's day 1.
+  launchDate: "2026-12-06",
 
   // Shuffle seeds: any number. Changing one changes the random order
   // of fortunes or songs (only change before launch!).

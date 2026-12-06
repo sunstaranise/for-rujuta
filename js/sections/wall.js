@@ -10,6 +10,7 @@
  *   - add her own pictures              ("+ add a poster")
  *   - save the whole wall as a design   ("save this wall")
  *   - reopen any design she saved       (tap it under "saved walls")
+ *   - save a wall to her phone's gallery ("save as a picture", or the arrow on a saved wall)
  * The newest poster she touches comes to the front.
  *
  * The wall she's working on saves by itself as she goes. "save this wall" keeps a
@@ -379,6 +380,178 @@ window.WallSection = (function () {
     save();
   }
 
+  // ---------- saving a wall as a picture (to her phone's gallery) ----------
+  // The wall is drawn again into a picture: the gingham, then every poster in
+  // order (back to front), at the same place, size and tilt.
+  const PICTURE_WIDTH = 1800;
+
+  function loadImg(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawGingham(ctx, W, H) {
+    const cell = (44 * W) / 1200; // the same squares as the wall on a normal screen
+    ctx.fillStyle = "#fdf3e0";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(152, 171, 185, 0.6)";
+    for (let x = 0; x < W; x += cell) ctx.fillRect(x, 0, cell / 2, H);
+    for (let y = 0; y < H; y += cell) ctx.fillRect(0, y, W, cell / 2);
+  }
+
+  // The "add your own" poster design, drawn by hand (same as the CSS one)
+  function drawPlaceholder(ctx, p, w, h) {
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = p.pop;
+    const s = w * 0.55;
+    const ox = w * 0.12;
+    const oy = h * 0.12;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy + s * 0.1);
+    ctx.lineTo(ox + s * 0.85, oy);
+    ctx.lineTo(ox + s, oy + s * 0.8);
+    ctx.lineTo(ox + s * 0.15, oy + s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = p.ink;
+    const pad = w * 0.08;
+    const small = w * 0.075;
+    ctx.font = `400 ${small}px "Londrina Solid", sans-serif`;
+    ctx.fillText("add your own", pad, h - pad);
+    ctx.font = `900 ${w * 0.16}px "Londrina Solid", sans-serif`;
+    // the label, wrapped onto as many lines as it needs
+    const words = String(p.label || "").toUpperCase().split(" ");
+    const lines = [];
+    words.forEach((word) => {
+      const last = lines[lines.length - 1];
+      if (last && ctx.measureText(last + " " + word).width <= w - pad * 2) lines[lines.length - 1] = last + " " + word;
+      else lines.push(word);
+    });
+    const lh = w * 0.16 * 0.95;
+    lines.reverse().forEach((line, i) => ctx.fillText(line, pad, h - pad - small * 1.3 - i * lh));
+  }
+
+  async function wallPicture(list) {
+    try {
+      await document.fonts.load('900 40px "Londrina Solid"');
+    } catch (e) {
+      /* draws with a stand-in font */
+    }
+    const W = PICTURE_WIDTH;
+    const H = Math.round(heightFor(list) * W);
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    drawGingham(ctx, W, H);
+
+    const shown = await withPictures(list);
+    const sorted = [...shown].sort((a, b) => (a.z || 1) - (b.z || 1));
+    for (const p of sorted) {
+      const w = p.w * W;
+      const h = w * (p.ratioH / p.ratioW);
+      ctx.save();
+      ctx.translate(p.x * W + w / 2, p.y * W + h / 2);
+      ctx.rotate(((p.rot || 0) * Math.PI) / 180);
+      ctx.translate(-w / 2, -h / 2);
+      ctx.shadowColor = "rgba(19, 56, 85, 0.35)";
+      ctx.shadowBlur = W * 0.015;
+      ctx.shadowOffsetY = W * 0.008;
+      const img = p.src ? await loadImg(p.src) : null;
+      if (img) {
+        // fill the poster, cropping the edges if needed (like the wall does)
+        const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const iw = img.naturalWidth * k;
+        const ih = img.naturalHeight * k;
+        ctx.fillStyle = "#fdf3e0";
+        ctx.fillRect(0, 0, w, h);
+        ctx.shadowColor = "transparent";
+        ctx.beginPath();
+        ctx.rect(0, 0, w, h);
+        ctx.clip();
+        ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      } else {
+        ctx.fillStyle = p.bg || "#133855";
+        ctx.fillRect(0, 0, w, h);
+        ctx.shadowColor = "transparent";
+        drawPlaceholder(ctx, p, w, h);
+      }
+      ctx.restore();
+
+      // the pink pushpin at the top
+      ctx.save();
+      ctx.translate(p.x * W + w / 2, p.y * W + h / 2);
+      ctx.rotate(((p.rot || 0) * Math.PI) / 180);
+      const r = (8 * W) / 1200;
+      const py = -h / 2 + h * 0.04 + r;
+      const pin = ctx.createRadialGradient(-r * 0.3, py - r * 0.4, 0, 0, py, r);
+      pin.addColorStop(0, "#f08aa6");
+      pin.addColorStop(0.6, "#ba315a");
+      pin.addColorStop(1, "#6e1c38");
+      ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+      ctx.shadowBlur = r * 0.4;
+      ctx.shadowOffsetY = r * 0.4;
+      ctx.fillStyle = pin;
+      ctx.beginPath();
+      ctx.arc(0, py, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // the wall's cream edge
+    const edge = (12 * W) / 1200;
+    ctx.strokeStyle = "#fdf3e0";
+    ctx.lineWidth = edge * 2;
+    ctx.strokeRect(0, 0, W, H);
+
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+  }
+
+  // On her phone: the share menu opens, with "Save Image" / "Save to Photos" in it.
+  // On a laptop (or an older phone): the picture downloads.
+  async function savePicture(list, button, name) {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = button.dataset.busy || "...";
+    try {
+      const blob = await wallPicture(list);
+      const file = new File([blob], `${name}.jpg`, { type: "image/jpeg" });
+      const phone = matchMedia("(pointer: coarse)").matches;
+      if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+        } catch (e) {
+          /* she closed the share menu */
+        }
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+    } catch (e) {
+      alert("Couldn't make the picture on this device.");
+    }
+    button.disabled = false;
+    button.textContent = label;
+  }
+
+  function pictureName(iso) {
+    const t = TimeUtils.todayIST(new Date(iso).getTime());
+    return `rujutas-wall-${t.year}-${String(t.month).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`;
+  }
+
   // ---------- her saved walls ----------
   function niceDate(iso) {
     const t = TimeUtils.todayIST(new Date(iso).getTime());
@@ -408,7 +581,10 @@ window.WallSection = (function () {
       item.innerHTML = `
         <button type="button" class="wall-design-open" aria-label="Open wall ${i + 1}"></button>
         <p class="wall-design-label"><strong>wall ${i + 1}</strong> · ${niceDate(design.savedAt)}</p>
-        <button type="button" class="wall-design-delete" aria-label="Delete wall ${i + 1}">&times;</button>`;
+        <button type="button" class="wall-design-delete" aria-label="Delete wall ${i + 1}">&times;</button>
+        <button type="button" class="wall-design-picture" aria-label="Save wall ${i + 1} as a picture" title="save as a picture">&#8595;</button>`;
+      const pictureBtn = item.querySelector(".wall-design-picture");
+      pictureBtn.addEventListener("click", () => savePicture(design.posters, pictureBtn, pictureName(design.savedAt)));
       item.querySelector(".wall-design-open").appendChild(await makeMini(design));
       item.querySelector(".wall-design-open").addEventListener("click", () => openDesign(design, i + 1));
       item.querySelector(".wall-design-delete").addEventListener("click", () => deleteDesign(design, i + 1));
@@ -476,6 +652,8 @@ window.WallSection = (function () {
       e.target.value = "";
     });
     document.getElementById("wall-save").addEventListener("click", saveDesign);
+    const pictureBtn = document.getElementById("wall-picture");
+    pictureBtn.addEventListener("click", () => savePicture(forSaving(posters), pictureBtn, pictureName(new Date().toISOString())));
 
     new ResizeObserver(updateHeight).observe(board);
   }
