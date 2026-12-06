@@ -102,6 +102,33 @@ window.Darkroom = (function () {
       .catch(() => {});
   }
 
+  // ---------- the strip: undeveloped frames show her real photo as a negative ----------
+  // (so she can just about make out what's underneath before she develops it)
+  async function showNegative(number) {
+    const src = photoFor(number);
+    if (!src) return; // no photo yet: the frame keeps its plain film look
+    try {
+      const img = await loadImage(await Lock.photo(src));
+      const c = document.createElement("canvas");
+      c.width = 360;
+      c.height = 240;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      drawCover(ctx, img, c.width, c.height);
+      makeNegative(ctx, c.width, c.height);
+      const url = c.toDataURL("image/jpeg", 0.8);
+      document.querySelectorAll(`.film-frame[data-frame="${number}"] .negative`).forEach((n) => {
+        n.style.background = `url(${url}) center / cover no-repeat`;
+        n.classList.add("has-photo");
+      });
+    } catch (e) {
+      /* photo couldn't be opened: the frame keeps its plain film look */
+    }
+  }
+
+  async function showAllNegatives() {
+    for (let n = 1; n <= (window.PHOTOS || []).length; n++) await showNegative(n); // one at a time, so scrolling stays smooth
+  }
+
   function markOnStrip(number) {
     const added = [];
     document.querySelectorAll(`.film-frame[data-frame="${number}"]`).forEach((frame) => {
@@ -397,7 +424,8 @@ window.Darkroom = (function () {
       const { src } = await res.json();
       window.PHOTOS[number - 1] = `${src}?v=${Date.now()}`; // ?v= makes the browser show the new picture right away
     }
-    // update the strip if this frame was already developed
+    // update the strip: the negative, and the photo if this frame was already developed
+    showNegative(number);
     showThumbnail(number, [...document.querySelectorAll(`.film-frame[data-frame="${number}"] .developed-photo`)]);
   }
 
@@ -465,6 +493,7 @@ window.Darkroom = (function () {
       if (e.key === "Escape") close();
     });
     wireRubbing();
+    showAllNegatives();
   }
 
   // The "add a photo here" button in the viewer: only once your editor password is typed (edit page)
