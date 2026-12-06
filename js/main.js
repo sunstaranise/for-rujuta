@@ -23,16 +23,20 @@ window.scrollTo(0, 0);
     return;
   }
 
-  Stars.init();
-  Cutout.init();
-  Cats.init();
-  IntroSection.init();
-  FortuneSection.init();
-  FilmSection.init();
-  Darkroom.init();
-  JukeboxSection.init();
-  WallSection.init();
-  GoalsSection.init();
-  Notes.init(); // personal notes (and edit mode with ?edit)
-  Animations.init();
+  // Each part starts on its own: if one file fails to load (a hiccup on GitHub's
+  // side, say), everything else, smooth scrolling included, still works.
+  const parts = [
+    "Stars", "Cutout", "Cats", "IntroSection", "FortuneSection", "FilmSection", "Darkroom",
+    "JukeboxSection", "WallSection", "GoalsSection",
+    "Notes", // personal notes (and edit mode with ?edit)
+    "Animations", // smooth scrolling and scroll animations, last
+  ];
+  for (const name of parts) {
+    try {
+      const result = window[name].init();
+      if (result && result.catch) result.catch((e) => console.error(name, e));
+    } catch (e) {
+      console.error(`${name} didn't start:`, e);
+    }
+  }
 })();
