@@ -243,6 +243,76 @@ body:not(.is-editing) .cover-note:empty {
   rotate: -2deg;
 }
 
+/* ---------- The password box (where the ticket goes, until she's typed it once) ---------- */
+.cover-door[hidden],
+.enter-ticket[hidden] {
+  display: none;
+}
+
+.door-form {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 0.8rem;
+  width: min(86vw, 340px);
+  padding: 1.4rem 1.5rem 1rem;
+  background: #f2e8d5;
+  color: #22343c;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  rotate: -0.5deg;
+}
+
+.door-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-family: "Anton", sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.door-form input {
+  padding: 0.65rem 0.75rem;
+  border: 2px solid #22343c;
+  background: #fbf6ea;
+  color: #22343c;
+  font: 1.05rem "Special Elite", monospace;
+  letter-spacing: 0.08em;
+}
+
+.door-form input:focus {
+  outline: 3px solid #d9a441;
+  outline-offset: 1px;
+}
+
+.door-form button {
+  justify-self: center;
+  min-width: 160px;
+  padding: 0.6rem 2rem;
+  border: none;
+  background: #d9a441;
+  color: #22343c;
+  font: 1.25rem "Anton", sans-serif;
+  letter-spacing: 0.35em;
+  padding-left: calc(2rem + 0.35em);
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #bc5440;
+}
+
+.door-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.door-error {
+  min-height: 1.2em;
+  margin: 0;
+  font: 0.9rem "Special Elite", monospace;
+  color: #bc5440;
+  text-align: center;
+}
+
 /* the edit bar's photo and jar-line tools belong to the main site, not the cover */
 .cover-page .edit-photos,
 .cover-page .edit-reveal {

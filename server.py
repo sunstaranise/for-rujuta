@@ -6,6 +6,8 @@ It does two things:
   2. In edit mode (http://localhost:5500/site.html?edit):
      - the Save button sends your notes here, and this writes them into content/notes.js
      - photos you add are saved into assets/photos/ and listed in content/photos.js
+  Notes and photos arrive here already scrambled with your password (js/utils/lock.js),
+  so only scrambled files are ever written, and only those go to GitHub.
 
 Only reachable from this computer (127.0.0.1). Not used once the site is online.
 Run it with:  python server.py
@@ -30,9 +32,8 @@ PHOTOS_HEADER = """/*
  *
  * Easiest way to add photos: open http://localhost:5500/site.html?edit and use "add photos"
  * (fills the empty frames in order), or open a frame and press "add a photo here".
- * The photos are saved in assets/photos/ and this list updates itself.
- *
- * By hand: put a picture in assets/photos/ and write its path between the quotes.
+ * The photos are locked with your password and saved in assets/photos/ as .bin files
+ * (unreadable without the password), and this list updates itself.
  * Frames left empty ("") show a stand-in picture until you add the real one.
  */
 """
@@ -44,11 +45,33 @@ def write_photos_list():
     for start in range(1, FRAMES + 1, 6):
         row = []
         for n in range(start, start + 6):
-            name = f"{n:02d}.jpg"
+            name = f"{n:02d}.bin"
             row.append(f'"assets/photos/{name}"' if os.path.exists(os.path.join(PHOTOS_DIR, name)) else '""')
         lines.append("  " + ", ".join(row) + f",   // frames {start}-{start + 5}")
     with open(PHOTOS_FILE, "w", encoding="utf-8", newline="\n") as f:
         f.write(PHOTOS_HEADER + "window.PHOTOS = [\n" + "\n".join(lines) + "\n];\n")
+
+LOCKED_HEADER = """/*
+ * YOUR PERSONAL NOTES (locked)
+ * Your notes are scrambled with your password, so this file is unreadable on purpose.
+ * To change them: run the site on your laptop (python server.py), open
+ * http://localhost:5500/site.html?edit (or /?edit for the cover note),
+ * type the password, write, and press Save.
+ */
+"""
+
+B64 = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=")
+
+
+def locked_notes(data):
+    """Notes scrambled by js/utils/lock.js: { v, salt, iv, data }, all base64."""
+    if not isinstance(data, dict) or data.get("v") != 1 or set(data) != {"v", "salt", "iv", "data"}:
+        return None
+    for k in ("salt", "iv", "data"):
+        if not isinstance(data[k], str) or not data[k] or not set(data[k]) <= B64:
+            raise ValueError("bad locked notes")
+    return data
+
 
 HEADER = """/*
  * YOUR PERSONAL NOTES
@@ -90,10 +113,15 @@ class Handler(SimpleHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", 0))
             if length > MAX_BYTES:
                 raise ValueError("too large")
-            notes = clean(json.loads(self.rfile.read(length).decode("utf-8")))
-            if not isinstance(notes, dict):
-                raise ValueError("expected an object")
-            body = HEADER + "window.NOTES = " + json.dumps(notes, ensure_ascii=False, indent=2) + ";\n"
+            raw = json.loads(self.rfile.read(length).decode("utf-8"))
+            locked = locked_notes(raw)
+            if locked:
+                body = LOCKED_HEADER + "window.LOCKED_NOTES = " + json.dumps(locked, indent=2) + ";\n"
+            else:
+                notes = clean(raw)
+                if not isinstance(notes, dict):
+                    raise ValueError("expected an object")
+                body = HEADER + "window.NOTES = " + json.dumps(notes, ensure_ascii=False, indent=2) + ";\n"
             with open(NOTES_FILE, "w", encoding="utf-8", newline="\n") as f:
                 f.write(body)
         except Exception as e:
@@ -113,12 +141,15 @@ class Handler(SimpleHTTPRequestHandler):
             if not 0 < length <= MAX_PHOTO_BYTES:
                 raise ValueError("photo too large")
             data = self.rfile.read(length)
-            if not data.startswith(b"\xff\xd8"):
-                raise ValueError("expected a JPEG")
+            if data.startswith(b"\xff\xd8"):
+                raise ValueError("photos must be locked with the password first")
             os.makedirs(PHOTOS_DIR, exist_ok=True)
-            name = f"{frame:02d}.jpg"
+            name = f"{frame:02d}.bin"
             with open(os.path.join(PHOTOS_DIR, name), "wb") as f:
                 f.write(data)
+            old = os.path.join(PHOTOS_DIR, f"{frame:02d}.jpg")  # an unlocked photo from before
+            if os.path.exists(old):
+                os.remove(old)
             write_photos_list()
         except Exception as e:
             self.send_error(400, str(e))

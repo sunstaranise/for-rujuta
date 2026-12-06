@@ -19,6 +19,9 @@ window.scrollTo(0, 0);
     await Store.init();
     if (Store.needsLogin()) await Gate.show();
     await Store.preload();
+    // The password: unlocks your notes and the Darkroom photos on this device
+    // (asked once per device; she usually types it on the cover)
+    await Lock.ready({ editing: new URLSearchParams(location.search).has("edit") });
   } catch (e) {
     console.error(e);
     Gate.fail();

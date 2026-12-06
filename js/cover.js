@@ -9,11 +9,24 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   Stars.init();
-  Notes.init();
 
   const pieces = [...document.querySelectorAll(".piece:not(.centre)")];
   const centre = document.querySelector(".piece.centre");
   const enter = document.getElementById("enter");
+  const door = document.getElementById("cover-door");
+  const editing = new URLSearchParams(location.search).has("edit");
+
+  // The password: until it's typed on this device, the password box sits where
+  // the enter ticket is. Once it's right, your note appears and so does "enter".
+  enter.hidden = true;
+  Lock.ready({ mount: door, editing }).then(() => {
+    const wasAsked = !!door.dataset.asked;
+    Notes.init();
+    enter.hidden = false;
+    if (wasAsked && window.gsap && !reduced) {
+      gsap.from(".cover-note, .enter-ticket", { y: 24, opacity: 0, duration: 0.7, stagger: 0.12, ease: "power3.out" });
+    }
+  });
 
   if (window.gsap && !reduced) {
     const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -32,7 +45,7 @@
       }, "-=0.3")
       // and the two of you last, pressed on firmly
       .from(centre, { opacity: 0, scale: 1.25, duration: 0.7, ease: "back.out(1.8)" }, "-=0.15")
-      .from(".poster-rule, .cover-note, .enter-ticket", { y: 24, opacity: 0, duration: 0.7, stagger: 0.12 }, "-=0.3");
+      .from(".poster-rule, .cover-note, .cover-door, .enter-ticket", { y: 24, opacity: 0, duration: 0.7, stagger: 0.12 }, "-=0.3");
     // Safety net: if the browser pauses animations (some do for a while), show the finished poster anyway
     setTimeout(() => tl.progress(1), 6000);
   }

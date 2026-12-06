@@ -49,6 +49,9 @@
     <!-- Your note to her (write it in edit mode: open the site with ?edit at the end) -->
     <p class="cover-note" id="cover-note" data-note="cover"></p>
 
+    <!-- The password box (only until she's typed it once on this device) -->
+    <div class="cover-door" id="cover-door" hidden></div>
+
     <a class="enter-ticket" id="enter" href="site.html">
       <span class="enter-word">enter</span>
     </a>
@@ -58,6 +61,7 @@
   <script src="js/config.js"></script>
   <script src="content/notes.js"></script>
   <script src="js/utils/store.js"></script>
+  <script src="js/utils/lock.js"></script>
   <script src="js/utils/random.js"></script>
   <script src="js/components/stars.js"></script>
   <script src="js/components/notes.js"></script>

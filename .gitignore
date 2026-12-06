@@ -1,4 +1,4 @@
-﻿# Operating system clutter
+# Operating system clutter
 .DS_Store
 Thumbs.db
 
@@ -10,7 +10,8 @@ Thumbs.db
 # Claude's local preview settings
 .claude/
 
-# Darkroom photos added on this laptop stay off GitHub (the repo is public).
-# Online, photos are uploaded to Supabase's private storage instead.
+# Darkroom photos: only the password-locked versions (.bin) go to GitHub.
+# An unlocked picture (.jpg etc.) in this folder never gets uploaded.
 assets/photos/*
 !assets/photos/.gitkeep
+!assets/photos/*.bin

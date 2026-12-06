@@ -7,8 +7,8 @@
  * EDIT MODE (for you, not for Rujuta): open the site with ?edit at the end,
  *   http://localhost:5500/site.html?edit
  * Every note becomes a dashed box you can click and type into.
- * Press Save: online, your words are saved in Supabase (you must be logged in with
- * the editor account); while building, server.py writes them into content/notes.js.
+ * Press Save: your words are scrambled with the password (js/utils/lock.js) and
+ * server.py writes the scrambled version into content/notes.js.
  */
 window.Notes = (function () {
   let notes = {};
@@ -93,14 +93,16 @@ window.Notes = (function () {
         if (!(await Store.set("notes", notes))) throw new Error("couldn't save. check the internet");
         status.textContent = "saved";
       } else {
-        // building on your laptop: server.py writes content/notes.js
+        // building on your laptop: your notes are scrambled with the password here,
+        // then server.py writes the scrambled version into content/notes.js
+        if (!Lock.unlocked) throw new Error("locked");
         const res = await fetch("/save-notes", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(notes),
+          body: JSON.stringify(await Lock.lockNotes(notes)),
         });
         if (!res.ok) throw new Error(await res.text());
-        status.textContent = "saved to content/notes.js";
+        status.textContent = "saved and locked";
       }
       dirty = false;
       bar.classList.remove("has-changes");
@@ -163,6 +165,8 @@ window.Notes = (function () {
       if (el.dataset.note !== "birthdayReveal") makeEditable(el);
     });
     buildBar();
+    // You just chose the password: lock the notes you'd already written straight away
+    if (Lock.fresh) save();
   }
 
   return { init };

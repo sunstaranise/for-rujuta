@@ -90,22 +90,31 @@ window.Darkroom = (function () {
   }
 
   // ---------- the strip: show developed photos ----------
-  function thumbnailFor(number) {
+  // Put the photo for this frame into the given <img>s: photos are locked with the
+  // password, so they're unscrambled first (the stand-in shows until then)
+  function showThumbnail(number, imgs) {
+    if (!imgs.length) return;
+    const stand = () => placeholder(number, 360, 240).toDataURL("image/jpeg", 0.8);
     const src = photoFor(number);
-    return src || placeholder(number, 360, 240).toDataURL("image/jpeg", 0.8);
+    if (!src) return imgs.forEach((img) => (img.src = stand()));
+    if (!imgs[0].getAttribute("src")) imgs.forEach((img) => (img.src = stand()));
+    Lock.photo(src)
+      .then((url) => imgs.forEach((img) => (img.src = url)))
+      .catch(() => {});
   }
 
   function markOnStrip(number) {
-    const src = thumbnailFor(number);
+    const added = [];
     document.querySelectorAll(`.film-frame[data-frame="${number}"]`).forEach((frame) => {
       if (frame.classList.contains("is-developed")) return;
       frame.classList.add("is-developed");
       const img = document.createElement("img");
       img.className = "developed-photo";
       img.alt = "";
-      img.src = src;
       frame.querySelector(".negative").after(img);
+      added.push(img);
     });
+    showThumbnail(number, added);
   }
 
   // ---------- "develop them all": every frame develops one after another ----------
@@ -148,7 +157,7 @@ window.Darkroom = (function () {
     let source;
     const src = photoFor(number);
     try {
-      source = src ? await loadImage(src) : placeholder(number, w, h);
+      source = src ? await loadImage(await Lock.photo(src)) : placeholder(number, w, h);
     } catch (e) {
       source = placeholder(number, w, h);
     }
@@ -370,10 +379,13 @@ window.Darkroom = (function () {
       Store.remove("photos", old);
       window.PHOTOS[number - 1] = Store.url("photos", list[number - 1]);
     } else {
-      // building on your laptop: server.py saves it into assets/photos/
+      // building on your laptop: the photo is scrambled with the password right here,
+      // then server.py saves the scrambled file into assets/photos/
+      if (!Lock.unlocked) throw new Error("Type the password first (refresh the page).");
+      const locked = await Lock.lockPhoto(blob);
       let res;
       try {
-        res = await fetch(`/save-photo?frame=${number}`, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });
+        res = await fetch(`/save-photo?frame=${number}`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: locked });
       } catch (e) {
         res = null;
       }
@@ -382,7 +394,7 @@ window.Darkroom = (function () {
       window.PHOTOS[number - 1] = `${src}?v=${Date.now()}`; // ?v= makes the browser show the new picture right away
     }
     // update the strip if this frame was already developed
-    document.querySelectorAll(`.film-frame[data-frame="${number}"] .developed-photo`).forEach((img) => (img.src = window.PHOTOS[number - 1]));
+    showThumbnail(number, [...document.querySelectorAll(`.film-frame[data-frame="${number}"] .developed-photo`)]);
   }
 
   // Several photos at once: they fill the empty frames in order

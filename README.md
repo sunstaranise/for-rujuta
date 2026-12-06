@@ -9,6 +9,12 @@ Run `python server.py` in this folder, then open http://localhost:5500
 Open http://localhost:5500/site.html?edit, click any dashed box, type, and press **Save** (or Ctrl+S).
 Your words are saved into `content/notes.js`.
 
+## The password lock
+Your notes and the Darkroom photos are scrambled with a password only you and Rujuta know
+(`js/utils/lock.js`). GitHub only ever stores the scrambled versions: `content/notes.js` and
+`assets/photos/*.bin` are unreadable without the password. You choose it the first time you
+open edit mode; she types it once per device, on the cover. The password is never sent anywhere.
+
 ## Where things live
 | Folder / file | What's in it |
 |---|---|
@@ -22,7 +28,7 @@ Your words are saved into `content/notes.js`.
 | `js/components/` | Pieces used everywhere: stars |
 | `js/animations.js` | Smooth scrolling, colour blending between sections, scroll animations |
 | `js/utils/` | Helpers: IST dates, fixed "random" shuffles |
-| `assets/photos/` | Film roll photos (to add) |
+| `assets/photos/` | Darkroom photos, password-locked (`.bin`) |
 | `assets/images/` | Textures, artwork, cute extras (to add) |
 
 ## Status
