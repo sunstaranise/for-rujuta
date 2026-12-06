@@ -98,8 +98,15 @@ window.JukeboxSection = (function () {
     flick();
   }
 
+  // You're testing (you came in with your editor password, or the edit page):
+  // shuffle still plays, but nothing is saved, so her shelf stays hers
+  function isYou() {
+    return (window.Lock && Lock.editing) || (window.Store && Store.isEditor) || new URLSearchParams(location.search).has("edit");
+  }
+
   // Today's song goes on the shelf the first time she reveals it
   function markOpened(day) {
+    if (isYou()) return;
     if (opened.includes(day)) return;
     opened.push(day);
     Store.set("songs", opened);
