@@ -212,3 +212,6 @@ grant execute on function public.vault_save(text, text, text, text) to anon, aut
 grant execute on function public.vault_file_put(text, text, text, text) to anon, authenticated;
 grant execute on function public.vault_file_get(text, text) to anon, authenticated;
 grant execute on function public.vault_file_remove(text, text, text) to anon, authenticated;
+
+-- Make the new functions available to the site straight away
+notify pgrst, 'reload schema';
