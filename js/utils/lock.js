@@ -12,6 +12,10 @@
  *
  * You choose the password the first time you open edit mode (?edit) on your laptop.
  *
+ * YOUR editor password also works in the same password box: it opens everything
+ * AND turns on editing (for this visit). That works because her key is stored a
+ * second time, locked with your editor password (content/editor-key.js).
+ *
  * How it's stored:
  *   content/notes.js     window.LOCKED_NOTES = { salt, iv, data }  (scrambled notes)
  *   assets/photos/NN.bin  each photo, scrambled (first 12 bytes: iv, then the photo)
@@ -179,9 +183,76 @@ window.Lock = (function () {
         await remember();
         return "";
       } catch (e) {
-        return "that's not it, try again";
+        /* not her password: maybe it's your editor password */
       }
+      if (await openAsEditor(password, locked)) return "";
+      return "that's not it, try again";
     });
+  }
+
+  // ---------- your editor password in the normal password box ----------
+  const EDIT_FLAG = "rujuta-editing-v1"; // this visit is in editing mode (sessionStorage)
+
+  async function wrapKeyFrom(password) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: enc.encode(salt + "|editor-key"), iterations: ITERATIONS, hash: "SHA-256" },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  // Her key, unlocked with your editor password (content/editor-key.js)
+  async function openAsEditor(password, locked) {
+    const stored = window.EDITOR_KEY;
+    if (!stored) return false;
+    try {
+      const raw = await unscramble(unb64(stored.iv), unb64(stored.data), await wrapKeyFrom(password));
+      const k = await crypto.subtle.importKey("raw", raw, "AES-GCM", true, ["encrypt", "decrypt"]);
+      window.NOTES = await openNotes(locked, k);
+      key = k;
+      await remember();
+      rememberEditor(await editorSecret(password)); // so the edit page doesn't ask again
+      startEditing();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Stores her key locked with your editor password (once, on your laptop), so
+  // from then on your editor password works in the normal password box
+  async function saveEditorKey(password) {
+    if (window.EDITOR_KEY || !key) return;
+    if (!["localhost", "127.0.0.1"].includes(location.hostname)) return; // only server.py can save it
+    const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await wrapKeyFrom(password), raw));
+    const stored = { v: 1, iv: b64(iv), data: b64(data) };
+    try {
+      const res = await fetch("/save-editor-key", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(stored) });
+      if (res.ok) window.EDITOR_KEY = stored;
+    } catch (e) {
+      /* fine: tried again next time */
+    }
+  }
+
+  function startEditing() {
+    try {
+      visit.setItem(EDIT_FLAG, "1");
+    } catch (e) {
+      /* fine */
+    }
+  }
+
+  function editingThisVisit() {
+    try {
+      return visit.getItem(EDIT_FLAG) === "1";
+    } catch (e) {
+      return false;
+    }
   }
 
   // ---------- notes ----------
@@ -269,6 +340,8 @@ window.Lock = (function () {
       const s = await editorSecret(a);
       if (!(await check(s))) return "that's not the editor password";
       secret = s;
+      startEditing();
+      await saveEditorKey(a);
       return "";
     }).then(() => secret);
   }
@@ -315,6 +388,10 @@ window.Lock = (function () {
     },
     get fresh() {
       return fresh;
+    },
+    // true when this visit is in editing mode (you typed your editor password)
+    get editing() {
+      return editingThisVisit();
     },
   };
 })();

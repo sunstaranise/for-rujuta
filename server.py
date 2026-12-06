@@ -22,6 +22,7 @@ NOTES_FILE = os.path.join(ROOT, "content", "notes.js")
 MAX_BYTES = 200_000
 PHOTOS_DIR = os.path.join(ROOT, "assets", "photos")
 PHOTOS_FILE = os.path.join(ROOT, "content", "photos.js")
+EDITOR_KEY_FILE = os.path.join(ROOT, "content", "editor-key.js")
 FRAMES = 40
 MAX_PHOTO_BYTES = 15_000_000
 
@@ -50,6 +51,25 @@ def write_photos_list():
         lines.append("  " + ", ".join(row) + f",   // frames {start}-{start + 4}")
     with open(PHOTOS_FILE, "w", encoding="utf-8", newline="\n") as f:
         f.write(PHOTOS_HEADER + "window.PHOTOS = [\n" + "\n".join(lines) + "\n];\n")
+
+EDITOR_KEY_HEADER = """/*
+ * YOUR EDITOR KEY (locked)
+ * Her password's key, locked with YOUR editor password, so typing your editor
+ * password in the normal password box opens the site in editing mode.
+ * Unreadable without your editor password. Written by server.py; don't edit by hand.
+ */
+"""
+
+
+def editor_key(data):
+    """Her key locked with your editor password: { v, iv, data }, all base64."""
+    if not isinstance(data, dict) or data.get("v") != 1 or set(data) != {"v", "iv", "data"}:
+        raise ValueError("bad editor key")
+    for k in ("iv", "data"):
+        if not isinstance(data[k], str) or not data[k] or not set(data[k]) <= B64:
+            raise ValueError("bad editor key")
+    return data
+
 
 LOCKED_HEADER = """/*
  * YOUR PERSONAL NOTES (locked)
@@ -105,6 +125,21 @@ class Handler(SimpleHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/save-photo":
             self.save_photo(parse_qs(url.query))
+            return
+        if url.path == "/save-editor-key":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if not 0 < length <= 10_000:
+                    raise ValueError("too large")
+                data = editor_key(json.loads(self.rfile.read(length).decode("utf-8")))
+                with open(EDITOR_KEY_FILE, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(EDITOR_KEY_HEADER + "window.EDITOR_KEY = " + json.dumps(data, indent=2) + ";\n")
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"saved")
             return
         if url.path != "/save-notes":
             self.send_error(404)

@@ -158,7 +158,8 @@ window.Notes = (function () {
     notes = JSON.parse(JSON.stringify(window.NOTES || {}));
     fill();
 
-    if (!new URLSearchParams(location.search).has("edit")) return;
+    // Editing: the edit page (?edit), or you typed your editor password in the password box
+    if (!new URLSearchParams(location.search).has("edit") && !Lock.editing) return;
     // Editing is yours only: online, your editor password is needed first (Rujuta's
     // password isn't enough). On your laptop (localhost, server.py) it saves to the files.
     const onLaptop = ["localhost", "127.0.0.1"].includes(location.hostname);
