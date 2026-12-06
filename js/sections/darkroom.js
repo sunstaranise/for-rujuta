@@ -149,15 +149,22 @@ window.Darkroom = (function () {
     return [...new Set(numbers)].sort((a, b) => a - b);
   }
 
+  // The button never goes away: "develop them all", and once everything is
+  // developed, "back to negatives" (so she can do it all again)
+  const allDeveloped = () => allFrameNumbers().every((n) => developed.has(n));
+
   function updateDevelopAll() {
     const button = document.getElementById("develop-all");
-    if (button) button.hidden = allFrameNumbers().every((n) => developed.has(n));
+    if (!button) return;
+    button.hidden = false;
+    button.disabled = false;
+    button.textContent = allDeveloped() ? "back to negatives" : "develop them all";
   }
 
   function developAll() {
     const button = document.getElementById("develop-all");
     const left = allFrameNumbers().filter((n) => !developed.has(n));
-    button.disabled = true; // fades the button out
+    button.disabled = true; // fades the button out while the frames develop
     left.forEach((n, i) => {
       setTimeout(() => {
         developed.add(n);
@@ -165,6 +172,21 @@ window.Darkroom = (function () {
         if (i === left.length - 1) setTimeout(updateDevelopAll, 600);
       }, i * 140);
     });
+    if (!left.length) updateDevelopAll();
+  }
+
+  function backToNegatives() {
+    developed.clear();
+    document.querySelectorAll(".film-frame.is-developed").forEach((frame) => {
+      frame.classList.remove("is-developed");
+      frame.querySelectorAll(".developed-photo").forEach((img) => img.remove());
+    });
+    updateDevelopAll();
+  }
+
+  function onDevelopButton() {
+    if (allDeveloped()) backToNegatives();
+    else developAll();
   }
 
   // Draw the current frame: the photo underneath, and (if not developed yet) the negative on top
@@ -481,7 +503,7 @@ window.Darkroom = (function () {
     };
 
     updateDevelopAll();
-    document.getElementById("develop-all").addEventListener("click", developAll);
+    document.getElementById("develop-all").addEventListener("click", onDevelopButton);
 
     document.getElementById("film-roll").addEventListener("click", (e) => {
       const frame = e.target.closest(".film-frame");
