@@ -217,22 +217,28 @@ window.Darkroom = (function () {
     els.negative.focus({ preventScroll: true });
   }
 
+  let closing = false;
   function close() {
-    if (!current) return;
+    if (!current || closing) return;
+    closing = true;
+    let done = false;
     const finish = () => {
+      if (done) return; // runs once, whichever comes first
+      done = true;
+      closing = false;
+      if (window.gsap) gsap.set(els.frame, { clearProps: "opacity" });
       els.root.hidden = true;
       document.getElementById("film").classList.remove("is-viewing");
-      if (window.lenis) window.lenis.start();
+      if (window.lenis) window.lenis.start(); // scrolling always comes back
       if (lastFocus) lastFocus.focus({ preventScroll: true });
       current = null;
     };
     if (window.gsap && !reduced) {
       gsap.to(els.backdrop, { opacity: 0, duration: 0.4 });
       gsap.to(els.close, { opacity: 0, duration: 0.2 });
-      gsap.to(els.frame, { scale: 0.7, opacity: 0, y: 40, duration: 0.4, ease: "power2.in", onComplete: () => {
-        gsap.set(els.frame, { clearProps: "opacity" });
-        finish();
-      } });
+      gsap.to(els.frame, { scale: 0.7, opacity: 0, y: 40, duration: 0.4, ease: "power2.in", onComplete: finish });
+      // if the browser pauses the animation (a slow phone, a background tab), close anyway
+      setTimeout(finish, 700);
     } else {
       finish();
     }

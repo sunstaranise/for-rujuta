@@ -12,7 +12,7 @@ window.scrollTo(0, 0);
 (async function start() {
   try {
     // The password: unlocks your notes and the Darkroom photos on this device
-    // (asked once per device; she usually types it on the cover)
+    // (asked every visit; she usually types it on the cover)
     await Lock.ready({ editing: new URLSearchParams(location.search).has("edit") });
     // Then the online storage (signs in by itself with the password):
     // her wall, jar and songs, and your notes and photos, shared between you

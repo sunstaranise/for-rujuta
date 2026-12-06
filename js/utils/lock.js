@@ -6,8 +6,9 @@
  * so nobody can read them there: not GitHub, not someone who finds the link.
  *
  * When she types the password, her own browser unscrambles everything on her
- * device. The password is never sent anywhere. Her device remembers the unlocked
- * key, so she types it once per phone/laptop.
+ * device. The password is never sent anywhere. It's asked every time the site is
+ * opened, and only remembered for that visit (so going from the cover into the
+ * main page doesn't ask twice). Closing the tab or browser forgets it.
  *
  * You choose the password the first time you open edit mode (?edit) on your laptop.
  *
@@ -16,7 +17,15 @@
  *   assets/photos/NN.bin  each photo, scrambled (first 12 bytes: iv, then the photo)
  */
 window.Lock = (function () {
-  const REMEMBER = "rujuta-lock-v1"; // where her device remembers the unlocked key
+  const REMEMBER = "rujuta-lock-v1"; // where this visit remembers the unlocked key (sessionStorage)
+  const visit = window.sessionStorage;
+  // Older versions remembered it on the device for good: forget that, so the password is asked again
+  try {
+    localStorage.removeItem(REMEMBER);
+    localStorage.removeItem("rujuta-editor-v1");
+  } catch (e) {
+    /* fine */
+  }
   const ITERATIONS = 600000; // makes guessing passwords very slow
   const MIN_LENGTH = 10;
   const enc = new TextEncoder();
@@ -64,7 +73,7 @@ window.Lock = (function () {
   async function remember() {
     const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
     try {
-      localStorage.setItem(REMEMBER, JSON.stringify({ salt, key: b64(raw) }));
+      visit.setItem(REMEMBER, JSON.stringify({ salt, key: b64(raw) }));
     } catch (e) {
       /* private browsing: she'll just type it again next time */
     }
@@ -72,7 +81,7 @@ window.Lock = (function () {
 
   async function remembered(forSalt) {
     try {
-      const saved = JSON.parse(localStorage.getItem(REMEMBER) || "null");
+      const saved = JSON.parse(visit.getItem(REMEMBER) || "null");
       if (!saved || saved.salt !== forSalt) return null;
       return await crypto.subtle.importKey("raw", unb64(saved.key), "AES-GCM", true, ["encrypt", "decrypt"]);
     } catch (e) {
@@ -158,7 +167,7 @@ window.Lock = (function () {
         key = saved;
         return;
       } catch (e) {
-        localStorage.removeItem(REMEMBER); // the password was changed: ask again
+        visit.removeItem(REMEMBER); // the password was changed: ask again
       }
     }
 
@@ -216,7 +225,7 @@ window.Lock = (function () {
 
   // ---------- your editor password (separate from hers) ----------
   // Turned into a long secret that the database checks before your notes or
-  // Darkroom photos can be changed. Only your devices remember it.
+  // Darkroom photos can be changed. Remembered only for this visit.
   const EDITOR = "rujuta-editor-v1";
 
   async function editorSecret(password) {
@@ -231,7 +240,7 @@ window.Lock = (function () {
 
   function rememberedEditor() {
     try {
-      const saved = JSON.parse(localStorage.getItem(EDITOR) || "null");
+      const saved = JSON.parse(visit.getItem(EDITOR) || "null");
       return saved && saved.salt === salt ? saved.secret : null;
     } catch (e) {
       return null;
@@ -240,8 +249,8 @@ window.Lock = (function () {
 
   function rememberEditor(secret) {
     try {
-      if (secret) localStorage.setItem(EDITOR, JSON.stringify({ salt, secret }));
-      else localStorage.removeItem(EDITOR);
+      if (secret) visit.setItem(EDITOR, JSON.stringify({ salt, secret }));
+      else visit.removeItem(EDITOR);
     } catch (e) {
       /* fine: asked again next time */
     }
